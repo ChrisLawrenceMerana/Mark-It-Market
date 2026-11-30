@@ -73,3 +73,7 @@ def main(argv: list[str] | None = None) -> int:
     print(report.to_string(index=False))
     print(f"\nSaved: {clean_path}\nSaved: {report_path}\nLog:   {args.log_file}")
     return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

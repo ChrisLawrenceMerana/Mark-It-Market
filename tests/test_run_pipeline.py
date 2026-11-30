@@ -103,3 +103,16 @@ def test_main_prints_report_and_output_paths(tmp_path, monkeypatch, capsys):
     assert "Saved:" in out
     assert "clean_markets.csv" in out
     assert "cleaning_report.csv" in out
+
+
+# --- command line entry point ----------------------------------------------
+
+def test_script_exits_with_status_1_on_load_failure(tmp_path):
+    project_root = Path(run_pipeline.__file__).parent
+    result = subprocess.run(
+        [sys.executable, "run_pipeline.py",
+         *run_args(tmp_path, tmp_path / "no_such_dir")],
+        cwd=project_root, capture_output=True, text=True,
+    )
+    assert result.returncode == 1
+    assert "ERROR" in result.stderr
