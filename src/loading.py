@@ -167,3 +167,30 @@ def coerce_types(df: pd.DataFrame, name: str = "data") -> pd.DataFrame:
     if "available" in out.columns:
         out["available"] = out["available"].astype("string")
     return out
+
+
+# --- Public entry points --------------------------------------------------
+
+def load_year(path: str | Path, year: int) -> pd.DataFrame:
+    """Load, harmonise, validate and type-check one yearly market file.
+
+    Args:
+        path: Location of the CSV file.
+        year: Year label stored in the ``year`` column.
+
+    Returns:
+        DataFrame with columns :data:`OUTPUT_COLUMNS`.
+
+    Raises:
+        DataLoadError: If the file is missing, empty or unparseable.
+        SchemaError: If required columns are missing.
+    """
+    path = Path(path)
+    df = harmonise_columns(read_one(path))
+    validate_schema(df, name=path.name)
+    if df.empty:
+        logger.warning("%s has a header but no rows", path.name)
+    df = coerce_types(df, name=path.name)
+    df.insert(0, "year", year)
+    df.insert(1, "file", path.name)
+    return df[OUTPUT_COLUMNS]
