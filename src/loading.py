@@ -121,3 +121,49 @@ def validate_schema(df: pd.DataFrame, name: str = "data") -> None:
             f"{name}: missing required column(s) {missing}. "
             f"Found: {list(df.columns)}"
         )
+
+
+def coerce_types(df: pd.DataFrame, name: str = "data") -> pd.DataFrame:
+    """Convert dates and prices to proper types and log failures.
+
+    Values that cannot be parsed become ``NaT`` / ``NaN`` rather than raising,
+    but the number of failures is logged so it shows up as evidence. Text
+    columns are stripped of surrounding whitespace.
+
+    Args:
+        df: Harmonised DataFrame with string values.
+        name: Label used in log messages.
+
+    Returns:
+        A new DataFrame with ``date`` as datetime and prices as float.
+    """
+    out = df.copy()
+
+    for col in ["market", "commodity", "unit", "city", "source_file"]:
+        out[col] = out[col].astype("string").str.strip()
+
+    parsed = pd.to_datetime(out["date"], errors="coerce")
+    bad_dates = int(parsed.isna().sum() - out["date"].isna().sum())
+    if bad_dates:
+        logger.warning("%s: %d unparseable date(s) set to NaT", name, bad_dates)
+    out["date"] = parsed
+
+    for col in PRICE_COLUMNS:
+        raw = out[col]
+        num = pd.to_numeric(raw, errors="coerce")
+        bad = int(num.isna().sum() - raw.isna().sum())
+        if bad:
+            logger.warning("%s: %d non-numeric value(s) in %s set to NaN",
+                           name, bad, col)
+        zeros = int((num == 0).sum())
+        if zeros:
+            logger.info("%s: %d zero value(s) in %s (recoded later in cleaning)",
+                        name, zeros, col)
+        negatives = int((num < 0).sum())
+        if negatives:
+            logger.warning("%s: %d negative value(s) in %s", name, negatives, col)
+        out[col] = num.astype("float64")
+
+    if "available" in out.columns:
+        out["available"] = out["available"].astype("string")
+    return out

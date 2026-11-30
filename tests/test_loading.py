@@ -99,3 +99,36 @@ def test_validate_schema_names_missing_column_and_file():
         L.validate_schema(pd.DataFrame(columns=cols), name="bad.csv")
     assert "price_high" in str(exc.value)
     assert "bad.csv" in str(exc.value)
+
+
+# --- coerce_types ----------------------------------------------------------
+
+def _raw_frame(**overrides):
+    row = {"date": "2022-01-03", "market": " Agora ", "commodity": "Rice",
+           "unit": "PHP/kg", "price_low": "40", "price_high": "45",
+           "city": pd.NA, "available": pd.NA, "source_file": pd.NA}
+    row.update(overrides)
+    return pd.DataFrame([row])
+
+
+def test_coerce_types_converts_and_strips():
+    out = L.coerce_types(_raw_frame())
+    assert out.loc[0, "date"] == pd.Timestamp("2022-01-03")
+    assert out["price_low"].dtype == "float64"
+    assert out.loc[0, "market"] == "Agora"
+
+
+def test_coerce_types_bad_values_become_missing_and_are_logged(caplog):
+    with caplog.at_level(logging.WARNING, logger="src.loading"):
+        out = L.coerce_types(_raw_frame(date="nope", price_low="abc"), name="f.csv")
+    assert pd.isna(out.loc[0, "date"])
+    assert np.isnan(out.loc[0, "price_low"])
+    assert "1 unparseable date" in caplog.text
+    assert "1 non-numeric" in caplog.text
+
+
+def test_coerce_types_keeps_zero_and_does_not_mutate_input():
+    raw = _raw_frame(price_low="0")
+    out = L.coerce_types(raw)
+    assert out.loc[0, "price_low"] == 0.0
+    assert raw.loc[0, "price_low"] == "0"
