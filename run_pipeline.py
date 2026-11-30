@@ -69,4 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     clean.to_csv(clean_path, index=False)
     report.to_csv(report_path, index=False)
     logger.info("Saved %s (%d rows) and %s", clean_path, len(clean), report_path)
+
+    print(report.to_string(index=False))
+    print(f"\nSaved: {clean_path}\nSaved: {report_path}\nLog:   {args.log_file}")
     return 0

@@ -90,3 +90,16 @@ def test_main_does_not_clean_or_save_when_loading_fails(tmp_path, monkeypatch):
     code = run_pipeline.main(run_args(tmp_path, tmp_path / "no_such_dir"))
     assert code == 1
     assert not (tmp_path / "out" / "clean_markets.csv").exists()
+
+
+# --- main: console summary -------------------------------------------------
+
+def test_main_prints_report_and_output_paths(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    write_year_files(tmp_path)
+    run_pipeline.main(run_args(tmp_path, tmp_path))
+    out = capsys.readouterr().out
+    assert "rows_after" in out
+    assert "Saved:" in out
+    assert "clean_markets.csv" in out
+    assert "cleaning_report.csv" in out
