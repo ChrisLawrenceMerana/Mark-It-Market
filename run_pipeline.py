@@ -16,6 +16,7 @@ import logging
 import sys
 from pathlib import Path
 
+from src.cleaning import clean_markets
 from src.loading import DataLoadError, load_markets, setup_logging
 
 logger = logging.getLogger("run_pipeline")
@@ -41,7 +42,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Load the market data.
+    """Load, clean and save the market data.
 
     Args:
         argv: Optional argument list (used by tests).
@@ -60,4 +61,12 @@ def main(argv: list[str] | None = None) -> int:
         logger.error("Loading failed: %s", exc)
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
+
+    clean, report = clean_markets(raw)
+
+    clean_path = out_dir / "clean_markets.csv"
+    report_path = out_dir / "cleaning_report.csv"
+    clean.to_csv(clean_path, index=False)
+    report.to_csv(report_path, index=False)
+    logger.info("Saved %s (%d rows) and %s", clean_path, len(clean), report_path)
     return 0

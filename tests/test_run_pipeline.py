@@ -48,6 +48,13 @@ def test_parse_args_overrides():
     assert (args.data_dir, args.out_dir, args.log_file) == ("in", "out", "x.log")
 
 
+def fake_clean(raw):
+    """Stand-in for clean_markets: returns the data and a one-row report."""
+    report = pd.DataFrame({"step": ["load"], "rows_after": [len(raw)]})
+    return raw, report
+
+
+
 # --- main: loading ---------------------------------------------------------
 
 def test_main_returns_1_and_reports_error_when_loading_fails(tmp_path, capsys):
@@ -56,7 +63,30 @@ def test_main_returns_1_and_reports_error_when_loading_fails(tmp_path, capsys):
     assert "ERROR" in capsys.readouterr().err
 
 
-def test_main_creates_output_folder(tmp_path):
+def test_main_creates_output_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
     write_year_files(tmp_path)
     run_pipeline.main(run_args(tmp_path, tmp_path))
     assert (tmp_path / "out").is_dir()
+
+
+# --- main: saving ----------------------------------------------------------
+
+def test_main_saves_clean_data_and_report(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    write_year_files(tmp_path)
+    code = run_pipeline.main(run_args(tmp_path, tmp_path))
+    assert code == 0
+    clean = pd.read_csv(tmp_path / "out" / "clean_markets.csv")
+    report = pd.read_csv(tmp_path / "out" / "cleaning_report.csv")
+    assert len(clean) == len(loading.MARKET_FILES)
+    assert report.loc[0, "step"] == "load"
+
+
+def test_main_does_not_clean_or_save_when_loading_fails(tmp_path, monkeypatch):
+    def boom(raw):
+        raise AssertionError("clean_markets must not run after a load failure")
+    monkeypatch.setattr(run_pipeline, "clean_markets", boom)
+    code = run_pipeline.main(run_args(tmp_path, tmp_path / "no_such_dir"))
+    assert code == 1
+    assert not (tmp_path / "out" / "clean_markets.csv").exists()
