@@ -30,3 +30,31 @@ def write_csv(folder: Path, name: str, text: str, encoding: str = "utf-8") -> Pa
 
 def test_schema_error_is_a_dataload_error():
     assert issubclass(L.SchemaError, L.DataLoadError)
+
+
+# --- read_one --------------------------------------------------------------
+
+def test_read_one_returns_strings_without_conversion(tmp_path):
+    p = write_csv(tmp_path, "a.csv", NEW_HEADER + "\n"
+                  "2022-01-03,Agora,Rice,PHP/kg,40,45,x.pdf\n")
+    df = L.read_one(p)
+    assert df.loc[0, "price_low"] == "40"
+    assert df.loc[0, "date"] == "2022-01-03"
+
+
+def test_read_one_missing_file_raises(tmp_path):
+    with pytest.raises(L.DataLoadError, match="not found"):
+        L.read_one(tmp_path / "nope.csv")
+
+
+def test_read_one_empty_file_raises(tmp_path):
+    p = write_csv(tmp_path, "empty.csv", "")
+    with pytest.raises(L.DataLoadError, match="empty"):
+        L.read_one(p)
+
+
+def test_read_one_strips_utf8_bom(tmp_path):
+    p = write_csv(tmp_path, "bom.csv", NEW_HEADER + "\n"
+                  "2022-01-03,Agora,Rice,PHP/kg,40,45,x.pdf\n",
+                  encoding="utf-8-sig")
+    assert "date" in L.read_one(p).columns

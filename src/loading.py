@@ -52,3 +52,30 @@ class DataLoadError(Exception):
 
 class SchemaError(DataLoadError):
     """Raised when required columns are missing after harmonisation."""
+
+
+# --- Single-file steps ----------------------------------------------------
+
+def read_one(path: str | Path) -> pd.DataFrame:
+    """Read one CSV as strings, with no type conversion yet.
+
+    Args:
+        path: Location of the CSV file.
+
+    Returns:
+        Raw DataFrame with every column as ``str`` (or NA).
+
+    Raises:
+        DataLoadError: If the file does not exist, is empty, or cannot be parsed.
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise DataLoadError(f"File not found: {path}")
+    try:
+        df = pd.read_csv(path, dtype=str, keep_default_na=True, encoding="utf-8-sig")
+    except pd.errors.EmptyDataError as exc:
+        raise DataLoadError(f"File is empty: {path}") from exc
+    except (pd.errors.ParserError, UnicodeDecodeError) as exc:
+        raise DataLoadError(f"Could not parse {path}: {exc}") from exc
+    logger.info("Read %s: %d rows, %d columns", path.name, len(df), df.shape[1])
+    return df
