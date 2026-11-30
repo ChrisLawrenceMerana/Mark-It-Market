@@ -301,3 +301,41 @@ def test_loader_does_not_drop_duplicate_keys(tmp_path):
     assert len(df) == 3
     key = ["date", "market", "commodity"]
     assert df.duplicated(key).sum() == 2
+
+
+# --- load_markets ----------------------------------------------------------
+
+def test_load_markets_combines_both_layouts(tmp_path):
+    write_csv(tmp_path, "y21.csv", OLD_HEADER + "\n"
+              "2021-09-01,Pasig,,Rice,PHP/kg,40,45,True,x.pdf\n")
+    write_csv(tmp_path, "y22.csv", NEW_HEADER + "\n"
+              "2022-01-03,Agora,Rice,PHP/kg,41,46,x.pdf\n"
+              "2022-01-03,Agora,Corn,PHP/kg,30,35,x.pdf\n")
+    df = L.load_markets(tmp_path, {2022: "y22.csv", 2021: "y21.csv"})
+    assert len(df) == 3
+    assert list(df.columns) == L.OUTPUT_COLUMNS
+    assert df["year"].tolist() == [2021, 2022, 2022]  # sorted by year
+    assert df["file"].tolist() == ["y21.csv", "y22.csv", "y22.csv"]
+    assert df.index.tolist() == [0, 1, 2]
+
+
+def test_load_markets_fails_loudly_if_one_file_is_bad(tmp_path):
+    write_csv(tmp_path, "ok.csv", NEW_HEADER + "\n"
+              "2022-01-03,Agora,Rice,PHP/kg,41,46,x.pdf\n")
+    write_csv(tmp_path, "bad.csv", "date,market\n2023-01-01,Pasig\n")
+    with pytest.raises(L.SchemaError):
+        L.load_markets(tmp_path, {2022: "ok.csv", 2023: "bad.csv"})
+
+
+def test_load_markets_with_no_files_raises(tmp_path):
+    with pytest.raises(L.DataLoadError, match="No files"):
+        L.load_markets(tmp_path, {})
+
+
+def test_load_markets_logs_row_counts(tmp_path, caplog):
+    write_csv(tmp_path, "a.csv", NEW_HEADER + "\n"
+              "2022-01-03,Agora,Rice,PHP/kg,41,46,x.pdf\n")
+    with caplog.at_level(logging.INFO, logger="src.loading"):
+        L.load_markets(tmp_path, {2022: "a.csv"})
+    assert "Read a.csv: 1 rows" in caplog.text
+    assert "Loaded 1 rows from 1 file" in caplog.text

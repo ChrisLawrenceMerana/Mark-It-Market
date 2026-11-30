@@ -194,3 +194,43 @@ def load_year(path: str | Path, year: int) -> pd.DataFrame:
     df.insert(0, "year", year)
     df.insert(1, "file", path.name)
     return df[OUTPUT_COLUMNS]
+
+
+def load_markets(
+    data_dir: str | Path = "data/raw",
+    files: dict[int, str] | None = None,
+) -> pd.DataFrame:
+    """Load all yearly market files into one DataFrame.
+
+    Args:
+        data_dir: Folder holding the raw CSVs.
+        files: Optional ``{year: filename}`` mapping. Defaults to
+            :data:`MARKET_FILES`.
+
+    Returns:
+        One concatenated DataFrame with a consistent schema, a ``year`` column
+        and a ``file`` column recording where each row came from.
+
+    Raises:
+        DataLoadError: If any file is missing, empty or unparseable.
+        SchemaError: If any file lacks required columns.
+    """
+    data_dir = Path(data_dir)
+    files = MARKET_FILES if files is None else files
+
+    frames = []
+    for year, filename in sorted(files.items()):
+        frames.append(load_year(data_dir / filename, year))
+
+    if not frames:
+        raise DataLoadError("No files were given to load")
+
+    combined = pd.concat(frames, ignore_index=True)
+    logger.info(
+        "Loaded %d rows from %d file(s); %d markets, %d commodities, %s to %s",
+        len(combined), len(frames),
+        combined["market"].nunique(), combined["commodity"].nunique(),
+        combined["date"].min().date() if combined["date"].notna().any() else "n/a",
+        combined["date"].max().date() if combined["date"].notna().any() else "n/a",
+    )
+    return combined
