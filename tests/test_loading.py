@@ -350,3 +350,16 @@ def test_setup_logging_writes_file(tmp_path):
     for h in logging.getLogger().handlers:
         h.flush()
     assert "hello log" in log.read_text(encoding="utf-8")
+
+
+# --- Optional: real data ---------------------------------------------------
+
+REAL_DIR = Path("data/raw")
+
+
+@pytest.mark.skipif(not (REAL_DIR / L.MARKET_FILES[2021]).exists(),
+                    reason="real data not in data/raw")
+def test_real_2021_row_count_matches_data_quality_evidence():
+    df = L.load_year(REAL_DIR / L.MARKET_FILES[2021], 2021)
+    assert len(df) == 10_040
+    assert df["market"].nunique() == 13
