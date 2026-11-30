@@ -339,3 +339,14 @@ def test_load_markets_logs_row_counts(tmp_path, caplog):
         L.load_markets(tmp_path, {2022: "a.csv"})
     assert "Read a.csv: 1 rows" in caplog.text
     assert "Loaded 1 rows from 1 file" in caplog.text
+
+
+# --- setup_logging ---------------------------------------------------------
+
+def test_setup_logging_writes_file(tmp_path):
+    log = tmp_path / "logs" / "run.log"
+    L.setup_logging(log_file=log)
+    logging.getLogger("src.loading").info("hello log")
+    for h in logging.getLogger().handlers:
+        h.flush()
+    assert "hello log" in log.read_text(encoding="utf-8")

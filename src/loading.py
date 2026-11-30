@@ -234,3 +234,22 @@ def load_markets(
         combined["date"].max().date() if combined["date"].notna().any() else "n/a",
     )
     return combined
+
+
+def setup_logging(level: int = logging.INFO, log_file: str | Path | None = None) -> None:
+    """Configure logging to the console and, optionally, a file.
+
+    Args:
+        level: Logging level, e.g. ``logging.INFO``.
+        log_file: Optional path for a log file (parent folder is created).
+    """
+    handlers: list[logging.Handler] = [logging.StreamHandler()]
+    if log_file is not None:
+        Path(log_file).parent.mkdir(parents=True, exist_ok=True)
+        handlers.append(logging.FileHandler(log_file, encoding="utf-8"))
+    logging.basicConfig(
+        level=level,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+        handlers=handlers,
+        force=True,
+    )
