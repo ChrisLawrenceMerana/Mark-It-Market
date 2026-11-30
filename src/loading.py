@@ -103,3 +103,21 @@ def harmonise_columns(df: pd.DataFrame) -> pd.DataFrame:
         if col not in out.columns:
             out[col] = pd.NA
     return out
+
+
+def validate_schema(df: pd.DataFrame, name: str = "data") -> None:
+    """Check that all required columns exist.
+
+    Args:
+        df: DataFrame after :func:`harmonise_columns`.
+        name: Label used in the error message (usually the filename).
+
+    Raises:
+        SchemaError: If any required column is missing.
+    """
+    missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
+    if missing:
+        raise SchemaError(
+            f"{name}: missing required column(s) {missing}. "
+            f"Found: {list(df.columns)}"
+        )

@@ -85,3 +85,17 @@ def test_harmonise_rejects_alias_and_canonical_together():
     raw = pd.DataFrame(columns=["price_low", "price_min"])
     with pytest.raises(L.SchemaError, match="Duplicate columns"):
         L.harmonise_columns(raw)
+
+
+# --- validate_schema -------------------------------------------------------
+
+def test_validate_schema_accepts_complete_frame():
+    L.validate_schema(pd.DataFrame(columns=L.REQUIRED_COLUMNS))
+
+
+def test_validate_schema_names_missing_column_and_file():
+    cols = [c for c in L.REQUIRED_COLUMNS if c != "price_high"]
+    with pytest.raises(L.SchemaError) as exc:
+        L.validate_schema(pd.DataFrame(columns=cols), name="bad.csv")
+    assert "price_high" in str(exc.value)
+    assert "bad.csv" in str(exc.value)
