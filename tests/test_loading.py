@@ -58,3 +58,30 @@ def test_read_one_strips_utf8_bom(tmp_path):
                   "2022-01-03,Agora,Rice,PHP/kg,40,45,x.pdf\n",
                   encoding="utf-8-sig")
     assert "date" in L.read_one(p).columns
+
+
+# --- harmonise_columns -----------------------------------------------------
+
+def test_harmonise_maps_aliases_and_normalises_names():
+    raw = pd.DataFrame(columns=[" Date ", "MARKET", "Price_Min", "price_max"])
+    out = L.harmonise_columns(raw)
+    assert {"date", "market", "price_low", "price_high"} <= set(out.columns)
+    assert "price_min" not in out.columns
+
+
+def test_harmonise_adds_missing_optional_columns_as_na():
+    out = L.harmonise_columns(pd.DataFrame({"date": ["2022-01-03"]}))
+    for col in L.OPTIONAL_COLUMNS:
+        assert out[col].isna().all()
+
+
+def test_harmonise_does_not_mutate_input():
+    raw = pd.DataFrame({"Price_Min": ["1"]})
+    L.harmonise_columns(raw)
+    assert list(raw.columns) == ["Price_Min"]
+
+
+def test_harmonise_rejects_alias_and_canonical_together():
+    raw = pd.DataFrame(columns=["price_low", "price_min"])
+    with pytest.raises(L.SchemaError, match="Duplicate columns"):
+        L.harmonise_columns(raw)

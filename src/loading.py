@@ -79,3 +79,27 @@ def read_one(path: str | Path) -> pd.DataFrame:
         raise DataLoadError(f"Could not parse {path}: {exc}") from exc
     logger.info("Read %s: %d rows, %d columns", path.name, len(df), df.shape[1])
     return df
+
+
+def harmonise_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Standardise column names and add missing optional columns as NA.
+
+    Names are stripped and lower-cased, then aliases such as ``price_min`` are
+    mapped to ``price_low``. Optional columns that are absent are added as NA.
+
+    Args:
+        df: Raw DataFrame from :func:`read_one`.
+
+    Returns:
+        A new DataFrame with canonical column names.
+    """
+    out = df.copy()
+    out.columns = [str(c).strip().lower() for c in out.columns]
+    out = out.rename(columns=COLUMN_ALIASES)
+    if out.columns.duplicated().any():
+        dupes = out.columns[out.columns.duplicated()].tolist()
+        raise SchemaError(f"Duplicate columns after harmonising: {dupes}")
+    for col in OPTIONAL_COLUMNS:
+        if col not in out.columns:
+            out[col] = pd.NA
+    return out
