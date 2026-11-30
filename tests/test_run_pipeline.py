@@ -46,3 +46,17 @@ def test_parse_args_overrides():
     args = run_pipeline.parse_args(
         ["--data-dir", "in", "--out-dir", "out", "--log-file", "x.log"])
     assert (args.data_dir, args.out_dir, args.log_file) == ("in", "out", "x.log")
+
+
+# --- main: loading ---------------------------------------------------------
+
+def test_main_returns_1_and_reports_error_when_loading_fails(tmp_path, capsys):
+    code = run_pipeline.main(run_args(tmp_path, tmp_path / "no_such_dir"))
+    assert code == 1
+    assert "ERROR" in capsys.readouterr().err
+
+
+def test_main_creates_output_folder(tmp_path):
+    write_year_files(tmp_path)
+    run_pipeline.main(run_args(tmp_path, tmp_path))
+    assert (tmp_path / "out").is_dir()

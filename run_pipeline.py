@@ -12,6 +12,13 @@ Outputs:
 from __future__ import annotations
 
 import argparse
+import logging
+import sys
+from pathlib import Path
+
+from src.loading import DataLoadError, load_markets, setup_logging
+
+logger = logging.getLogger("run_pipeline")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -31,3 +38,26 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--log-file", default="logs/run.log",
                         help="log file path (default: logs/run.log)")
     return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Load the market data.
+
+    Args:
+        argv: Optional argument list (used by tests).
+
+    Returns:
+        0 on success, 1 if loading failed.
+    """
+    args = parse_args(argv)
+    setup_logging(log_file=args.log_file)
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        raw = load_markets(args.data_dir)
+    except DataLoadError as exc:
+        logger.error("Loading failed: %s", exc)
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    return 0
