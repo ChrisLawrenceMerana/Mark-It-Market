@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from src.loading import SchemaError
-from src.refine import refine_markets
+from src.refine import LABEL_FIXES, refine_markets
 
 
 def row(date="2024-01-02", market="A", commodity="Tomato", unit="PHP/kg",
@@ -34,6 +34,24 @@ def test_duplicate_keys_raise():
 def test_date_column_is_converted_to_datetime():
     out, _ = refine_markets(frame([row(date="2024-01-02")]))
     assert pd.api.types.is_datetime64_any_dtype(out["date"])
+
+
+# ---------- 1. label repair ----------
+
+def test_polluted_labels_are_repaired():
+    rows = many_dates() + [row(date="2023-11-17", commodity=bad) for bad in LABEL_FIXES]
+    out, _ = refine_markets(frame(rows), min_commodity_dates=1)
+    assert not out["commodity"].isin(LABEL_FIXES).any()
+    assert {"Fresh Pork Kasim/Pigue", "Frozen Pork Liempo"} <= set(out["commodity"])
+
+
+def test_repair_keeps_prices_and_row_count():
+    df = frame([row(commodity="Fresh Pork Liempo Fresh Whole Chicken", low=340, high=360)])
+    out, report = refine_markets(df, min_commodity_dates=1)
+    assert len(out) == 1
+    assert out.loc[0, "commodity"] == "Fresh Pork Liempo"
+    assert out.loc[0, "price_low"] == 340 and out.loc[0, "price_high"] == 360
+    assert report.loc[report.step == "repair_labels", "rows_changed"].iloc[0] == 1
 
 
 # ---------- contract and robustness ----------

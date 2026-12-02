@@ -64,6 +64,17 @@ def refine_markets(
     out["date"] = pd.to_datetime(out["date"])
     report = []
 
+    def record(step, before, changed, note=""):
+        report.append({"step": step, "rows_before": before, "rows_after": len(out),
+                       "rows_changed": int(changed), "note": note})
+        logger.info("%s: %d -> %d rows, %d changed. %s", step, before, len(out), changed, note)
+
+    # 1. repair spilled labels
+    before = len(out)
+    mask = out["commodity"].isin(LABEL_FIXES)
+    out["commodity"] = out["commodity"].replace(LABEL_FIXES)
+    record("repair_labels", before, mask.sum(), f"{len(LABEL_FIXES)} label patterns")
+
     if out.duplicated(KEY).any():
         raise SchemaError("Duplicate (date, market, commodity) keys after refinement")
     return out.reset_index(drop=True), pd.DataFrame(report)
