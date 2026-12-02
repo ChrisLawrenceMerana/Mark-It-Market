@@ -5,6 +5,9 @@ Most tests build a tiny synthetic workbook that copies the real export's layout
 one wide row per series, footer), so they run without the real data file.
 One test checks the real file if it has been downloaded.
 """
+import logging
+
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -195,3 +198,48 @@ def test_duplicate_series_code_raises(tmp_path):
     p = make_cpi_xlsx(tmp_path / "dup.xlsx", series=series)
     with pytest.raises(SchemaError, match="Duplicate"):
         load_cpi(p, START, END)
+
+
+# ---------- missing values ----------
+
+def test_all_empty_series_dropped_and_logged(tmp_path, caplog):
+    series = default_series()
+    series["01.1.5.9 - Other animal oils and fats (ND)"] = [np.nan] * 24
+    p = make_cpi_xlsx(tmp_path / "empty_series.xlsx", series=series)
+    with caplog.at_level(logging.WARNING):
+        df = load_cpi(p, START, END)
+    assert "01.1.5.9" not in set(df["cpi_code"])
+    assert df["cpi_code"].nunique() == 4
+    assert any("no values" in r.message for r in caplog.records)
+
+
+def test_drop_empty_false_keeps_series(tmp_path):
+    series = default_series()
+    series["01.1.5.9 - Other animal oils and fats (ND)"] = [np.nan] * 24
+    p = make_cpi_xlsx(tmp_path / "keep.xlsx", series=series)
+    df = load_cpi(p, START, END, drop_empty=False)
+    assert "01.1.5.9" in set(df["cpi_code"])
+    assert df.loc[df.cpi_code == "01.1.5.9", "cpi"].isna().all()
+
+
+def test_partial_gap_kept_and_logged(tmp_path, caplog):
+    series = default_series()
+    vals = _values(300.0)
+    vals[9] = np.nan  # Oct 2021
+    series["01.1.1.12 - Rice"] = vals
+    p = make_cpi_xlsx(tmp_path / "gap.xlsx", series=series)
+    with caplog.at_level(logging.WARNING):
+        df = load_cpi(p, START, END)
+    assert df["cpi"].isna().sum() == 1
+    assert any("missing CPI values" in r.message for r in caplog.records)
+
+
+def test_non_numeric_value_becomes_nan(tmp_path):
+    series = default_series()
+    vals = _values(300.0)
+    vals[8] = "n/a"  # Sep 2021
+    series["01.1.1.12 - Rice"] = vals
+    p = make_cpi_xlsx(tmp_path / "text.xlsx", series=series)
+    df = load_cpi(p, START, END)
+    row = df[(df.cpi_code == "01.1.1.12") & (df.month == "2021-09-01")]
+    assert row["cpi"].isna().all()

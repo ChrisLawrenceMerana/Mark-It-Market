@@ -83,4 +83,15 @@ def load_cpi(path, start="2021-09-01", end="2025-12-01", drop_empty=True) -> pd.
     if long.duplicated(["cpi_code", "month"]).any():
         raise SchemaError("Duplicate (cpi_code, month) keys in CPI file")
 
+    empty = long.groupby("cpi_code")["cpi"].apply(lambda s: s.isna().all())
+    empty_codes = empty[empty].index.tolist()
+    if empty_codes:
+        logger.warning("%d CPI series have no values in window: %s%s", len(empty_codes),
+                       empty_codes[:5], "..." if len(empty_codes) > 5 else "")
+        if drop_empty:
+            long = long[~long["cpi_code"].isin(empty_codes)]
+    n_nan = int(long["cpi"].isna().sum())
+    if n_nan:
+        logger.warning("%d remaining missing CPI values in window", n_nan)
+
     return long
