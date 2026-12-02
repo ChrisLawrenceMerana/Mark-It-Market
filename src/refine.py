@@ -20,6 +20,7 @@ differently (short-history markets, outliers).
 """
 import logging
 
+import numpy as np
 import pandas as pd
 
 from src.loading import SchemaError
@@ -43,6 +44,10 @@ SERIES_MERGES = {"Galunggong": "Galunggong (Local)"}
 
 EGG_COMMODITY = "Egg (Medium)"
 EGG_UNIT = "PHP/piece"
+
+
+def _blank_prices(df: pd.DataFrame, mask) -> None:
+    df.loc[mask, ["price_low", "price_high"]] = np.nan
 
 
 def refine_markets(
@@ -81,6 +86,13 @@ def refine_markets(
     rare = sorted(dates_per[dates_per < min_commodity_dates].index)
     out = out[~out["commodity"].isin(rare)]
     record("drop_rare", before, before - len(out), f"commodities seen on < {min_commodity_dates} dates: {rare}")
+
+    # 3. egg per-tray values stored in a per-piece column
+    before = len(out)
+    bad = ((out["commodity"] == EGG_COMMODITY) & (out["unit"] == EGG_UNIT)
+           & ((out["price_low"] > egg_max_per_piece) | (out["price_high"] > egg_max_per_piece)))
+    _blank_prices(out, bad)
+    record("egg_unit", before, bad.sum(), f"egg price > {egg_max_per_piece} per piece set to NaN")
 
     if out.duplicated(KEY).any():
         raise SchemaError("Duplicate (date, market, commodity) keys after refinement")

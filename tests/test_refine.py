@@ -64,6 +64,24 @@ def test_rare_commodity_dropped_and_common_kept():
     assert report.loc[report.step == "drop_rare", "rows_changed"].iloc[0] == 1
 
 
+# ---------- 3. egg unit ----------
+
+def test_egg_tray_price_blanked():
+    rows = many_dates("Egg (Medium)", 3, unit="PHP/piece", low=8.0, high=8.0)
+    rows.append(row(date="2024-02-01", commodity="Egg (Medium)", unit="PHP/piece", low=240.0, high=250.0))
+    out, report = refine_markets(frame(rows), min_commodity_dates=1)
+    bad = out[out["date"] == "2024-02-01"].iloc[0]
+    assert pd.isna(bad["price_low"]) and pd.isna(bad["price_high"])
+    assert (out["price_low"].dropna() == 8.0).all()
+    assert report.loc[report.step == "egg_unit", "rows_changed"].iloc[0] == 1
+
+
+def test_high_price_for_other_commodity_not_touched_by_egg_rule():
+    out, _ = refine_markets(frame([row(commodity="Well-milled Rice (Local)", low=45, high=250)]),
+                            min_commodity_dates=1, min_cell_markets=99)
+    assert out.loc[0, "price_high"] == 250
+
+
 # ---------- contract and robustness ----------
 
 def test_missing_required_column_raises():
