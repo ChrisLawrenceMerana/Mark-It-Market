@@ -20,6 +20,10 @@ differently (short-history markets, outliers).
 """
 import logging
 
+import pandas as pd
+
+from src.loading import SchemaError
+
 logger = logging.getLogger(__name__)
 
 REQUIRED_COLUMNS = ["date", "market", "commodity", "unit", "price_low", "price_high"]
@@ -39,3 +43,27 @@ SERIES_MERGES = {"Galunggong": "Galunggong (Local)"}
 
 EGG_COMMODITY = "Egg (Medium)"
 EGG_UNIT = "PHP/piece"
+
+
+def refine_markets(
+    df: pd.DataFrame,
+    *,
+    min_commodity_dates: int = 5,
+    egg_max_per_piece: float = 30.0,
+    outlier_ratio: float = 3.0,
+    min_cell_markets: int = 5,
+    recode_outliers: bool = False,
+    min_market_days: int = 100,
+):
+    """Return (refined_df, report_df). The input frame is not modified."""
+    missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
+    if missing:
+        raise SchemaError(f"Phase-2 input is missing required column(s): {missing}")
+
+    out = df.copy()
+    out["date"] = pd.to_datetime(out["date"])
+    report = []
+
+    if out.duplicated(KEY).any():
+        raise SchemaError("Duplicate (date, market, commodity) keys after refinement")
+    return out.reset_index(drop=True), pd.DataFrame(report)
