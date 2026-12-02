@@ -8,6 +8,7 @@ Every join is many-to-one and checked: row count unchanged, unmapped commodities
 import logging
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.loading import DataLoadError, SchemaError
@@ -97,3 +98,34 @@ def merge_with_cpi(monthly: pd.DataFrame, mapping: pd.DataFrame, cpi: pd.DataFra
             raise MergeCheckError(message)
         logger.warning("Merge checks failed (strict=False, continuing): %s", message)
     return merged, checks
+
+
+def mom_validity(merged: pd.DataFrame, min_months: int = 12) -> pd.DataFrame:
+    """Do market prices move with the CPI? Compare month-on-month log changes per CPI code.
+
+    Price changes are computed within each (market, commodity) over consecutive months only,
+    so markets entering or leaving do not create fake changes.
+    """
+    d = merged.dropna(subset=["price", "cpi"]).sort_values(["market", "commodity", "month"]).copy()
+    d["mi"] = d["month"].dt.year * 12 + d["month"].dt.month
+    g = d.groupby(["market", "commodity"])
+    d["dlp"] = np.log(d["price"]) - g["price"].transform(lambda s: np.log(s).shift())
+    d = d[(d["mi"] - g["mi"].shift()) == 1]
+    price_mom = d.groupby(["cpi_code", "month"])["dlp"].mean().rename("price_mom").reset_index()
+
+    c = merged.drop_duplicates(["cpi_code", "month"])[["cpi_code", "cpi_label", "month", "cpi"]].sort_values(["cpi_code", "month"])
+    c["mi"] = c["month"].dt.year * 12 + c["month"].dt.month
+    cg = c.groupby("cpi_code")
+    c["cpi_mom"] = np.log(c["cpi"]) - cg["cpi"].transform(lambda s: np.log(s).shift())
+    c = c[(c["mi"] - cg["mi"].shift()) == 1]
+    j = price_mom.merge(c[["cpi_code", "cpi_label", "month", "cpi_mom"]], on=["cpi_code", "month"], how="inner")
+
+    rows = []
+    for code, grp in j.groupby("cpi_code"):
+        if len(grp) < min_months:
+            continue
+        rows.append({"cpi_code": code, "cpi_label": grp["cpi_label"].iloc[0], "n_months": len(grp),
+                     "pearson": grp["price_mom"].corr(grp["cpi_mom"]),
+                     # Spearman = Pearson on ranks; avoids pandas' hidden scipy dependency
+                     "spearman": grp["price_mom"].rank().corr(grp["cpi_mom"].rank())})
+    return pd.DataFrame(rows, columns=["cpi_code", "cpi_label", "n_months", "pearson", "spearman"])

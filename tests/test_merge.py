@@ -4,8 +4,8 @@ import pandas as pd
 import pytest
 
 from src.loading import DataLoadError, SchemaError
-from src.merge import (MergeCheckError, load_mapping, merge_with_cpi, monthly_prices,
-                       rebase_cpi)
+from src.merge import (MergeCheckError, load_mapping, merge_with_cpi, mom_validity,
+                       monthly_prices, rebase_cpi)
 
 
 MONTHS = pd.date_range("2021-09-01", periods=14, freq="MS")
@@ -150,3 +150,33 @@ def test_duplicate_cpi_keys_fail_cardinality(tmp_path):
     cpi = pd.concat([cpi, cpi.iloc[:1]])
     with pytest.raises(MergeCheckError, match="Cardinality"):
         run_merge(tmp_path, cpi=cpi)
+
+
+# ---------- validity ----------
+
+def test_validity_is_high_when_prices_follow_cpi(tmp_path):
+    rng = np.random.default_rng(0)
+    growth = rng.normal(0.01, 0.02, len(MONTHS))
+    cpi = make_cpi(codes=("01.1.1.12",), growth=growth)
+    rows = []
+    for market in ("A", "B"):
+        level = 45.0
+        for i, m in enumerate(MONTHS):
+            level *= 1 + growth[i]
+            rows.append({"month": m, "market": market, "commodity": "Rice", "price": level, "n_days": 20})
+    mapping = pd.DataFrame({"commodity": ["Rice"], "cpi_code": ["01.1.1.12"], "analysis_group": ["Staples"]})
+    merged, _ = merge_with_cpi(pd.DataFrame(rows), mapping, rebase_cpi(cpi))
+    out = mom_validity(merged, min_months=5)
+    assert len(out) == 1 and out["pearson"].iloc[0] > 0.99
+
+
+def test_validity_skips_codes_with_too_few_months(tmp_path):
+    merged, _ = run_merge(tmp_path)
+    assert mom_validity(merged, min_months=100).empty
+
+
+def test_validity_ignores_non_consecutive_months(tmp_path):
+    monthly = make_monthly()
+    monthly = monthly[monthly["month"].dt.month % 2 == 1]   # every other month: no consecutive pairs
+    merged, _ = run_merge(tmp_path, monthly, strict=False)
+    assert mom_validity(merged, min_months=1).empty
