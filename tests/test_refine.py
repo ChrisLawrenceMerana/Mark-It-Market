@@ -54,6 +54,16 @@ def test_repair_keeps_prices_and_row_count():
     assert report.loc[report.step == "repair_labels", "rows_changed"].iloc[0] == 1
 
 
+# ---------- 2. rare commodities ----------
+
+def test_rare_commodity_dropped_and_common_kept():
+    rows = many_dates("Tomato", 5) + [row(commodity="Sugar (Refined)")]
+    out, report = refine_markets(frame(rows), min_commodity_dates=5)
+    assert "Sugar (Refined)" not in set(out["commodity"])
+    assert (out["commodity"] == "Tomato").sum() == 5
+    assert report.loc[report.step == "drop_rare", "rows_changed"].iloc[0] == 1
+
+
 # ---------- contract and robustness ----------
 
 def test_missing_required_column_raises():

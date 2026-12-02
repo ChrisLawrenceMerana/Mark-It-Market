@@ -75,6 +75,13 @@ def refine_markets(
     out["commodity"] = out["commodity"].replace(LABEL_FIXES)
     record("repair_labels", before, mask.sum(), f"{len(LABEL_FIXES)} label patterns")
 
+    # 2. drop commodities that appear on too few dates
+    before = len(out)
+    dates_per = out.groupby("commodity")["date"].nunique()
+    rare = sorted(dates_per[dates_per < min_commodity_dates].index)
+    out = out[~out["commodity"].isin(rare)]
+    record("drop_rare", before, before - len(out), f"commodities seen on < {min_commodity_dates} dates: {rare}")
+
     if out.duplicated(KEY).any():
         raise SchemaError("Duplicate (date, market, commodity) keys after refinement")
     return out.reset_index(drop=True), pd.DataFrame(report)
