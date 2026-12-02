@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.cpi import load_cpi
 from src.loading import DataLoadError, SchemaError
 
 logger = logging.getLogger(__name__)
@@ -129,3 +130,21 @@ def mom_validity(merged: pd.DataFrame, min_months: int = 12) -> pd.DataFrame:
                      # Spearman = Pearson on ranks; avoids pandas' hidden scipy dependency
                      "spearman": grp["price_mom"].rank().corr(grp["cpi_mom"].rank())})
     return pd.DataFrame(rows, columns=["cpi_code", "cpi_label", "n_months", "pearson", "spearman"])
+
+
+def run_merge(refined_path="data/clean_markets_v2.csv", cpi_path="data/raw/psa_cpi_ncr.xlsx",
+              mapping_path="data/mapping/commodity_to_cpi.csv", out_dir="data", strict=True):
+    refined_path = Path(refined_path)
+    if not refined_path.exists():
+        raise DataLoadError(f"Refined data not found: {refined_path} (run python -m src.refine first)")
+    df = pd.read_csv(refined_path, parse_dates=["date"], low_memory=False)
+    cpi = rebase_cpi(load_cpi(cpi_path))
+    mapping = load_mapping(mapping_path, cpi)
+    merged, checks = merge_with_cpi(monthly_prices(df), mapping, cpi, strict=strict)
+    validity = mom_validity(merged)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    merged.to_csv(out_dir / "merged_monthly.csv", index=False)
+    checks.to_csv(out_dir / "merge_checks.csv", index=False)
+    validity.to_csv(out_dir / "cpi_validity.csv", index=False)
+    return merged, checks, validity

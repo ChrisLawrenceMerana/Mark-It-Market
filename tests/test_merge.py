@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from src import merge as M
 from src.loading import DataLoadError, SchemaError
 from src.merge import (MergeCheckError, load_mapping, merge_with_cpi, mom_validity,
                        monthly_prices, rebase_cpi)
@@ -180,3 +181,21 @@ def test_validity_ignores_non_consecutive_months(tmp_path):
     monthly = monthly[monthly["month"].dt.month % 2 == 1]   # every other month: no consecutive pairs
     merged, _ = run_merge(tmp_path, monthly, strict=False)
     assert mom_validity(merged, min_months=1).empty
+
+
+# ---------- run_merge ----------
+
+def test_run_merge_missing_refined_file_raises(tmp_path):
+    with pytest.raises(DataLoadError, match="not found"):
+        M.run_merge(tmp_path / "nope.csv", tmp_path / "cpi.xlsx", tmp_path / "map.csv", tmp_path)
+
+
+def test_run_merge_writes_the_three_output_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(M, "load_cpi", lambda path: make_cpi())
+    refined = tmp_path / "refined.csv"
+    pd.DataFrame([daily(str(m.date()), 45.0) for m in MONTHS]).to_csv(refined, index=False)
+    merged, checks, validity = M.run_merge(refined, tmp_path / "cpi.xlsx",
+                                           make_mapping(tmp_path), tmp_path / "out")
+    assert len(merged) == len(MONTHS)
+    for name in ("merged_monthly.csv", "merge_checks.csv", "cpi_validity.csv"):
+        assert (tmp_path / "out" / name).exists()
