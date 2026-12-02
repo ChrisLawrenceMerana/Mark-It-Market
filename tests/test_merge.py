@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from src.loading import DataLoadError, SchemaError
-from src.merge import load_mapping, monthly_prices
+from src.merge import load_mapping, monthly_prices, rebase_cpi
 
 
 MONTHS = pd.date_range("2021-09-01", periods=14, freq="MS")
@@ -82,3 +82,12 @@ def test_mapping_unknown_cpi_code_raises(tmp_path):
 def test_mapping_missing_file_raises(tmp_path):
     with pytest.raises(DataLoadError):
         load_mapping(tmp_path / "nope.csv", make_cpi())
+
+
+# ---------- rebase ----------
+
+def test_rebase_is_100_at_base_month():
+    r = rebase_cpi(make_cpi())
+    base = r[r["month"] == "2021-09-01"]
+    assert np.allclose(base["cpi_rebased"], 100.0)
+    assert (r.loc[r["month"] > "2021-09-01", "cpi_rebased"] > 100).all()

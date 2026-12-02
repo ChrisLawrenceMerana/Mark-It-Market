@@ -49,3 +49,13 @@ def load_mapping(path, cpi: pd.DataFrame) -> pd.DataFrame:
     if unknown:
         raise SchemaError(f"Mapping uses CPI codes not present in the CPI data: {unknown}")
     return m
+
+
+def rebase_cpi(cpi: pd.DataFrame, base_month="2021-09-01") -> pd.DataFrame:
+    """Add cpi_rebased (= 100 at base_month) so series are comparable with price movements."""
+    if cpi.duplicated(["cpi_code", "month"]).any():
+        raise MergeCheckError("Cardinality check failed: duplicate (cpi_code, month) keys in CPI")
+    base = cpi.loc[cpi["month"] == pd.Timestamp(base_month), ["cpi_code", "cpi"]].rename(columns={"cpi": "_base"})
+    out = cpi.merge(base, on="cpi_code", how="left", validate="many_to_one")
+    out["cpi_rebased"] = out["cpi"] / out["_base"] * 100
+    return out.drop(columns="_base")
