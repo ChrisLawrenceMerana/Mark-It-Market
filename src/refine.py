@@ -18,6 +18,7 @@ Steps (in order):
 Flags are added instead of deleting rows wherever a later analysis may reasonably choose
 differently (short-history markets, outliers).
 """
+import argparse
 import logging
 from pathlib import Path
 
@@ -167,3 +168,15 @@ def run_refine(input_path="data/clean_markets.csv", output_path="data/clean_mark
         frame.to_csv(path, index=False)
     logger.info("Saved %s (%d rows), %s, %s", output_path, len(refined), report_path, coverage_path)
     return refined, report, coverage
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Phase 2 data refinement")
+    parser.add_argument("--input", default="data/clean_markets.csv")
+    parser.add_argument("--output", default="data/clean_markets_v2.csv")
+    parser.add_argument("--report", default="data/refine_report.csv")
+    parser.add_argument("--coverage", default="data/market_coverage.csv")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    _, rep, _ = run_refine(args.input, args.output, args.report, args.coverage)
+    print(rep.to_string(index=False))

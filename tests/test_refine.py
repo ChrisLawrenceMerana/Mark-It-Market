@@ -1,4 +1,8 @@
 """Tests for src/refine.py (phase-2 refinement of clean_markets.csv)."""
+import subprocess
+import sys
+from pathlib import Path
+
 import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
@@ -230,3 +234,17 @@ def test_run_refine_writes_outputs(tmp_path):
 def test_run_refine_missing_input_raises(tmp_path):
     with pytest.raises(DataLoadError):
         run_refine(tmp_path / "nope.csv", tmp_path / "o.csv", tmp_path / "r.csv", tmp_path / "c.csv")
+
+
+# ---------- command line ----------
+
+def test_cli_fails_when_input_is_missing(tmp_path):
+    project_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "-m", "src.refine", "--input", str(tmp_path / "nope.csv"),
+         "--output", str(tmp_path / "o.csv"), "--report", str(tmp_path / "r.csv"),
+         "--coverage", str(tmp_path / "c.csv")],
+        cwd=project_root, capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "not found" in result.stderr
