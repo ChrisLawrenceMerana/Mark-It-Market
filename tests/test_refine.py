@@ -33,11 +33,11 @@ def many_dates(commodity="Tomato", n=5, market="A", **kw):
 
 def test_duplicate_keys_raise():
     with pytest.raises(SchemaError, match="Duplicate"):
-        refine_markets(frame([row(), row()]))
+        refine_markets(frame([row(), row()]), min_commodity_dates=1)
 
 
 def test_date_column_is_converted_to_datetime():
-    out, _ = refine_markets(frame([row(date="2024-01-02")]))
+    out, _ = refine_markets(frame([row(date="2024-01-02")]), min_commodity_dates=1)
     assert pd.api.types.is_datetime64_any_dtype(out["date"])
 
 
