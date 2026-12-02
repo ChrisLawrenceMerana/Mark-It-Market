@@ -44,7 +44,11 @@ def _build_period_labels(raw: pd.DataFrame, month_row: int) -> dict:
 
 
 def load_cpi(path, start="2021-09-01", end="2025-12-01", drop_empty=True) -> pd.DataFrame:
-    """Load the CPI export (returns the long table for now)."""
+    """Return tidy CPI: month, cpi_code, cpi_label, cpi_depth, is_special, cpi.
+
+    Raises DataLoadError if the file is unreadable and SchemaError if its layout,
+    area, months or keys are not as expected.
+    """
     path = Path(path)
     if not path.exists():
         raise DataLoadError(f"CPI file not found: {path}")
@@ -94,4 +98,8 @@ def load_cpi(path, start="2021-09-01", end="2025-12-01", drop_empty=True) -> pd.
     if n_nan:
         logger.warning("%d remaining missing CPI values in window", n_nan)
 
-    return long
+    long["cpi_depth"] = long["cpi_code"].map(lambda c: 0 if c == "0" else c.count(".") + 1)
+    long["is_special"] = long["cpi_code"].isin(SPECIAL_AGGREGATES)
+    logger.info("Loaded CPI: %d series x %d months", long["cpi_code"].nunique(), len(expected))
+    cols = ["month", "cpi_code", "cpi_label", "cpi_depth", "is_special", "cpi"]
+    return long[cols].sort_values(["cpi_code", "month"]).reset_index(drop=True)

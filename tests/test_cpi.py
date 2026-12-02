@@ -116,6 +116,13 @@ def test_period_labels_bad_year_raises():
 
 # ---------- happy path ----------
 
+def test_returns_tidy_columns_and_shape(cpi_path):
+    df = load_cpi(cpi_path, START, END)
+    assert list(df.columns) == ["month", "cpi_code", "cpi_label", "cpi_depth", "is_special", "cpi"]
+    assert df.shape == (4 * 6, 6)
+    assert df["cpi_code"].nunique() == 4
+
+
 def test_known_value(cpi_path):
     df = load_cpi(cpi_path, START, END)
     # Rice base 300 at Jan 2021, so Sep 2021 is index 8 -> 308
@@ -153,6 +160,25 @@ def test_footer_rows_ignored(cpi_path):
 def test_unique_code_month_key(cpi_path):
     df = load_cpi(cpi_path, START, END)
     assert not df.duplicated(["cpi_code", "month"]).any()
+
+
+def test_sorted_by_code_then_month(cpi_path):
+    df = load_cpi(cpi_path, START, END)
+    assert df.equals(df.sort_values(["cpi_code", "month"]).reset_index(drop=True))
+
+
+# ---------- depth and special aggregates ----------
+
+def test_depth_from_code(cpi_path):
+    df = load_cpi(cpi_path, START, END).drop_duplicates("cpi_code").set_index("cpi_code")
+    assert df.loc["0", "cpi_depth"] == 0
+    assert df.loc["01", "cpi_depth"] == 1
+    assert df.loc["01.1.1.12", "cpi_depth"] == 4
+
+
+def test_special_aggregate_flagged(cpi_path):
+    df = load_cpi(cpi_path, START, END)
+    assert set(df.loc[df.is_special, "cpi_code"]) == {"02.900"}
 
 
 # ---------- error handling ----------
