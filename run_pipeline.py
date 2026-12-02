@@ -18,6 +18,7 @@ from pathlib import Path
 
 from src.cleaning import clean_markets
 from src.loading import DataLoadError, SchemaError, load_markets, setup_logging
+from src.merge import MergeCheckError, run_merge
 from src.refine import run_refine
 
 logger = logging.getLogger("run_pipeline")
@@ -51,13 +52,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Load, clean and refine the market data.
+    """Run all pipeline stages and save their outputs.
 
     Args:
         argv: Optional argument list (used by tests).
 
     Returns:
-        0 on success, 1 if loading or refinement failed.
+        0 on success, 1 if any stage failed (the error is logged and printed).
     """
     args = parse_args(argv)
     setup_logging(log_file=args.log_file)
@@ -97,6 +98,24 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print("\n" + refine_report.to_string(index=False))
     print(f"\nSaved: {refined_path}")
+
+    # ---- Phase 3: merge with CPI ----
+    if args.skip_merge:
+        logger.info("Skipping CPI merge (--skip-merge)")
+    else:
+        try:
+            _, merge_checks, _ = run_merge(
+                refined_path=refined_path,
+                cpi_path=args.cpi_file,
+                mapping_path=args.mapping_file,
+                out_dir=out_dir,
+            )
+        except (DataLoadError, SchemaError, MergeCheckError) as exc:
+            logger.error("CPI merge failed: %s", exc)
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print("\n" + merge_checks.to_string(index=False))
+        print(f"\nSaved: {out_dir / 'merged_monthly.csv'}")
 
     print(f"Log:   {args.log_file}")
     return 0

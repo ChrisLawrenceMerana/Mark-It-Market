@@ -1,7 +1,9 @@
 """Tests for run_pipeline.py.
 
 Tests use tiny synthetic CSVs in ``tmp_path``. Cleaning is stubbed out so these
-tests only check the wiring of the runner, not the cleaning rules.
+tests only check the wiring of the runner, not the cleaning rules. The CPI merge
+is skipped by default (``run_args``) so these tests never depend on the real CPI
+file or mapping; the merge stage is tested with a stand-in ``run_merge``.
 """
 
 import subprocess
@@ -13,6 +15,7 @@ import pytest
 
 import run_pipeline
 from src import loading
+from src.merge import MergeCheckError
 
 HEADER = "date,market,commodity,unit,price_low,price_high,source_file"
 
@@ -43,6 +46,12 @@ def fake_clean(raw):
     """Stand-in for clean_markets: returns the data and a one-row report."""
     report = pd.DataFrame({"step": ["load"], "rows_after": [len(raw)]})
     return raw, report
+
+
+def fake_merge_result():
+    """Stand-in return value for run_merge: (merged, checks, validity)."""
+    checks = pd.DataFrame({"check": ["rows_before_merge"], "value": [0]})
+    return pd.DataFrame(), checks, pd.DataFrame()
 
 
 # --- parse_args ------------------------------------------------------------
@@ -121,10 +130,61 @@ def test_main_returns_1_when_refine_fails(tmp_path, monkeypatch, capsys):
         raise loading.DataLoadError("refine boom")
     monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
     monkeypatch.setattr(run_pipeline, "run_refine", boom)
+    monkeypatch.setattr(run_pipeline, "run_merge",
+                        lambda **kw: pytest.fail("merge must not run after a refine failure"))
     write_year_files(tmp_path)
-    code = run_pipeline.main(run_args(tmp_path, tmp_path))
+    code = run_pipeline.main(run_args(tmp_path, tmp_path, skip_merge=False))
     assert code == 1
     assert "refine boom" in capsys.readouterr().err
+
+
+# --- main: CPI merge stage -------------------------------------------------
+
+def test_main_skip_merge_does_not_call_merge(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    monkeypatch.setattr(run_pipeline, "run_merge",
+                        lambda **kw: pytest.fail("merge must be skipped"))
+    write_year_files(tmp_path)
+    assert run_pipeline.main(run_args(tmp_path, tmp_path)) == 0
+
+
+def test_main_passes_paths_to_merge(tmp_path, monkeypatch):
+    calls = {}
+
+    def fake_merge(**kwargs):
+        calls.update(kwargs)
+        return fake_merge_result()
+
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    monkeypatch.setattr(run_pipeline, "run_merge", fake_merge)
+    write_year_files(tmp_path)
+    argv = run_args(tmp_path, tmp_path, skip_merge=False) + [
+        "--cpi-file", "c.xlsx", "--mapping-file", "m.csv"]
+    assert run_pipeline.main(argv) == 0
+    assert calls["cpi_path"] == "c.xlsx"
+    assert calls["mapping_path"] == "m.csv"
+    assert Path(calls["refined_path"]) == tmp_path / "out" / "clean_markets_v2.csv"
+    assert Path(calls["out_dir"]) == tmp_path / "out"
+
+
+def test_main_returns_1_when_merge_check_fails(tmp_path, monkeypatch, capsys):
+    def boom(**kwargs):
+        raise MergeCheckError("merge boom")
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    monkeypatch.setattr(run_pipeline, "run_merge", boom)
+    write_year_files(tmp_path)
+    code = run_pipeline.main(run_args(tmp_path, tmp_path, skip_merge=False))
+    assert code == 1
+    assert "merge boom" in capsys.readouterr().err
+
+
+def test_main_returns_1_when_cpi_file_missing(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    write_year_files(tmp_path)
+    argv = run_args(tmp_path, tmp_path, skip_merge=False) + [
+        "--cpi-file", str(tmp_path / "nope.xlsx")]
+    assert run_pipeline.main(argv) == 1
+    assert "CPI file not found" in capsys.readouterr().err
 
 
 # --- main: console summary -------------------------------------------------
