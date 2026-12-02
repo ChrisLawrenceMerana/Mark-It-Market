@@ -6,10 +6,11 @@ Every join is many-to-one and checked: row count unchanged, unmapped commodities
 (month, code) pairs missing from the CPI, and key uniqueness.
 """
 import logging
+from pathlib import Path
 
 import pandas as pd
 
-from src.loading import SchemaError
+from src.loading import DataLoadError, SchemaError
 
 logger = logging.getLogger(__name__)
 
@@ -31,3 +32,20 @@ def monthly_prices(df: pd.DataFrame, exclude_outliers: bool = True) -> pd.DataFr
     d = d.assign(month=pd.to_datetime(d["date"]).dt.to_period("M").dt.to_timestamp())
     return (d.groupby(["month", "market", "commodity"], as_index=False)
               .agg(price=("price_mid", "mean"), n_days=("price_mid", "size")))
+
+
+def load_mapping(path, cpi: pd.DataFrame) -> pd.DataFrame:
+    """Read the commodity -> CPI mapping and validate it against the loaded CPI."""
+    path = Path(path)
+    if not path.exists():
+        raise DataLoadError(f"Mapping file not found: {path}")
+    m = pd.read_csv(path, dtype={"cpi_code": str})
+    missing = [c for c in MAPPING_COLUMNS if c not in m.columns]
+    if missing:
+        raise SchemaError(f"Mapping is missing column(s): {missing}")
+    if m["commodity"].duplicated().any():
+        raise SchemaError(f"Duplicate commodities in mapping: {m.loc[m.commodity.duplicated(), 'commodity'].tolist()}")
+    unknown = sorted(set(m["cpi_code"]) - set(cpi["cpi_code"]))
+    if unknown:
+        raise SchemaError(f"Mapping uses CPI codes not present in the CPI data: {unknown}")
+    return m
