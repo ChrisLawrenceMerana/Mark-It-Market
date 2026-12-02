@@ -6,6 +6,7 @@ one wide row per series, footer), so they run without the real data file.
 One test checks the real file if it has been downloaded.
 """
 import logging
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -269,3 +270,20 @@ def test_non_numeric_value_becomes_nan(tmp_path):
     df = load_cpi(p, START, END)
     row = df[(df.cpi_code == "01.1.1.12") & (df.month == "2021-09-01")]
     assert row["cpi"].isna().all()
+
+
+# ---------- real data (skipped until the file is downloaded) ----------
+
+REAL = Path(__file__).resolve().parents[1] / "data" / "raw" / "psa_cpi_ncr.xlsx"
+
+
+@pytest.mark.skipif(not REAL.exists(), reason="real CPI file not downloaded")
+def test_real_file_structure():
+    df = load_cpi(REAL)
+    assert df["month"].min() == pd.Timestamp("2021-09-01")
+    assert df["month"].max() == pd.Timestamp("2025-12-01")
+    assert df["month"].nunique() == 52
+    assert not df.duplicated(["cpi_code", "month"]).any()
+    assert df["cpi"].notna().all()               # empty series were dropped
+    rice = df[(df.cpi_code == "01.1.1.12") & (df.month == "2021-09-01")]["cpi"].iloc[0]
+    assert rice == pytest.approx(97.87, abs=0.01)
