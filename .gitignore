@@ -1,8 +1,16 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-/data
+data/raw
 /logs
 .venv
 .csv
 .xlsx
+clean_markets_v2.csv
+clean_markets.csv
+cleaning_report.csv
+cpi_validity.csv
+market_coverage.csv
+merge_checks.csv
+merged_monthly.csv
+refine_report.csv
