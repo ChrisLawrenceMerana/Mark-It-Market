@@ -5,6 +5,7 @@ Pipeline: refined daily prices -> monthly mean per (month, market, commodity)
 Every join is many-to-one and checked: row count unchanged, unmapped commodities,
 (month, code) pairs missing from the CPI, and key uniqueness.
 """
+import argparse
 import logging
 from pathlib import Path
 
@@ -148,3 +149,15 @@ def run_merge(refined_path="data/clean_markets_v2.csv", cpi_path="data/raw/psa_c
     checks.to_csv(out_dir / "merge_checks.csv", index=False)
     validity.to_csv(out_dir / "cpi_validity.csv", index=False)
     return merged, checks, validity
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Merge refined prices with PSA CPI")
+    ap.add_argument("--refined", default="data/clean_markets_v2.csv")
+    ap.add_argument("--cpi", default="data/raw/psa_cpi_ncr.xlsx")
+    ap.add_argument("--mapping", default="data/mapping/commodity_to_cpi.csv")
+    ap.add_argument("--out-dir", default="data")
+    a = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    _, chk, val = run_merge(a.refined, a.cpi, a.mapping, a.out_dir)
+    print(chk.to_string(index=False)); print(); print(val.round(2).to_string(index=False))

@@ -1,4 +1,8 @@
 """Tests for src/merge.py (monthly aggregation, CPI mapping, join checks, validity)."""
+import subprocess
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -199,3 +203,17 @@ def test_run_merge_writes_the_three_output_files(tmp_path, monkeypatch):
     assert len(merged) == len(MONTHS)
     for name in ("merged_monthly.csv", "merge_checks.csv", "cpi_validity.csv"):
         assert (tmp_path / "out" / name).exists()
+
+
+# ---------- command line ----------
+
+def test_cli_fails_when_refined_file_is_missing(tmp_path):
+    project_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "-m", "src.merge", "--refined", str(tmp_path / "nope.csv"),
+         "--cpi", str(tmp_path / "cpi.xlsx"), "--mapping", str(tmp_path / "map.csv"),
+         "--out-dir", str(tmp_path / "out")],
+        cwd=project_root, capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "not found" in result.stderr
