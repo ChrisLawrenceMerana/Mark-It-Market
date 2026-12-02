@@ -111,6 +111,47 @@ def test_period_labels_bad_year_raises():
         _build_period_labels(_header_frame(first_year="abc"), 1)
 
 
+# ---------- happy path ----------
+
+def test_known_value(cpi_path):
+    df = load_cpi(cpi_path, START, END)
+    # Rice base 300 at Jan 2021, so Sep 2021 is index 8 -> 308
+    val = df[(df.cpi_code == "01.1.1.12") & (df.month == "2021-09-01")]["cpi"].iloc[0]
+    assert val == pytest.approx(308.0)
+    # crosses the year boundary correctly: Jan 2022 is index 12 -> 312
+    val = df[(df.cpi_code == "01.1.1.12") & (df.month == "2022-01-01")]["cpi"].iloc[0]
+    assert val == pytest.approx(312.0)
+
+
+def test_label_split_from_code(cpi_path):
+    df = load_cpi(cpi_path, START, END)
+    row = df[df.cpi_code == "01.1.1.12"].iloc[0]
+    assert row["cpi_label"] == "Rice"
+
+
+def test_window_filter_bounds(cpi_path):
+    df = load_cpi(cpi_path, START, END)
+    assert df["month"].min() == pd.Timestamp(START)
+    assert df["month"].max() == pd.Timestamp(END)
+    assert df["month"].nunique() == 6
+
+
+def test_ave_columns_ignored(cpi_path):
+    df = load_cpi(cpi_path, "2021-01-01", "2022-12-01")
+    assert (df["cpi"] == 999.0).sum() == 0
+    assert df["month"].nunique() == 24
+
+
+def test_footer_rows_ignored(cpi_path):
+    df = load_cpi(cpi_path, START, END)
+    assert not df["cpi_code"].str.contains("TESTCODE|Internal", case=False).any()
+
+
+def test_unique_code_month_key(cpi_path):
+    df = load_cpi(cpi_path, START, END)
+    assert not df.duplicated(["cpi_code", "month"]).any()
+
+
 # ---------- error handling ----------
 
 def test_missing_file_raises(tmp_path):
@@ -140,4 +181,17 @@ def test_no_series_rows_raises(tmp_path):
 def test_wrong_area_raises(tmp_path):
     p = make_cpi_xlsx(tmp_path / "area.xlsx", area="..Region IV-A (CALABARZON)")
     with pytest.raises(SchemaError, match="area"):
+        load_cpi(p, START, END)
+
+
+def test_window_beyond_data_raises(cpi_path):
+    # file ends Dec 2022; asking for 2023 months must fail loudly, not return a short table
+    with pytest.raises(SchemaError, match="months"):
+        load_cpi(cpi_path, "2022-06-01", "2023-03-01")
+
+
+def test_duplicate_series_code_raises(tmp_path):
+    series = {"01 - FOOD": _values(1.0), "01 - FOOD (copy)": _values(2.0)}
+    p = make_cpi_xlsx(tmp_path / "dup.xlsx", series=series)
+    with pytest.raises(SchemaError, match="Duplicate"):
         load_cpi(p, START, END)

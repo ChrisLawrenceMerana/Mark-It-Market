@@ -44,7 +44,7 @@ def _build_period_labels(raw: pd.DataFrame, month_row: int) -> dict:
 
 
 def load_cpi(path, start="2021-09-01", end="2025-12-01", drop_empty=True) -> pd.DataFrame:
-    """Load the CPI export (returns the wide table for now)."""
+    """Load the CPI export (returns the long table for now)."""
     path = Path(path)
     if not path.exists():
         raise DataLoadError(f"CPI file not found: {path}")
@@ -70,4 +70,17 @@ def load_cpi(path, start="2021-09-01", end="2025-12-01", drop_empty=True) -> pd.
     for j, lab in labels.items():
         wide[lab] = pd.to_numeric(body[j].values, errors="coerce")
 
-    return wide
+    long = wide.melt(id_vars=["cpi_code", "cpi_label"], var_name="period", value_name="cpi")
+    long["month"] = pd.to_datetime(long["period"], format="%Y %b")
+    long = long[(long["month"] >= start) & (long["month"] <= end)].drop(columns="period")
+
+    expected = pd.period_range(start, end, freq="M")
+    got = long["month"].dt.to_period("M").unique()
+    missing = [str(m) for m in expected if m not in got]
+    if missing:
+        raise SchemaError(f"CPI file lacks months in window: {missing[:6]}...")
+
+    if long.duplicated(["cpi_code", "month"]).any():
+        raise SchemaError("Duplicate (cpi_code, month) keys in CPI file")
+
+    return long
