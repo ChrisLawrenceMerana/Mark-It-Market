@@ -1,0 +1,41 @@
+"""Phase 2 of data preparation: refine data/clean_markets.csv (output of phase 1).
+
+Phase 1 (src/cleaning.py) fixed structure: names, duplicates, non-positive prices.
+Phase 2 fixes problems found when checking the cleaned data against the analytical
+questions. Every step is rule-based, logged, and counted in a report table.
+
+Steps (in order):
+  1. repair_labels      strip header text spilled into 4 pork commodity labels
+  2. drop_rare          drop commodities seen on fewer than `min_commodity_dates` dates
+  3. egg_unit           blank egg prices above `egg_max_per_piece` (per-tray values in a per-piece column)
+  4. outliers           flag prices far from their (date, commodity) median in `outlier_flag`; prices are kept
+                        unless recode_outliers=True
+  5. price_mid          add price_mid = (low + high) / 2 (NaN if either side is missing)
+  6. commodity_series   add a stable series id (relabelled items share one id); `commodity` is never rewritten
+  7. coverage           flag markets with fewer than `min_market_days` priced days (flagged, not dropped)
+  8. dtypes             make `available` a nullable boolean
+
+Flags are added instead of deleting rows wherever a later analysis may reasonably choose
+differently (short-history markets, outliers).
+"""
+import logging
+
+logger = logging.getLogger(__name__)
+
+REQUIRED_COLUMNS = ["date", "market", "commodity", "unit", "price_low", "price_high"]
+KEY = ["date", "market", "commodity"]
+
+# Header text from the next category spilled into the label (3 PDFs in 2023).
+# The prices match the clean item, so the label is wrong and the price is right.
+LABEL_FIXES = {
+    "Fresh Pork Kasim/Pigue Fresh & Frozen Pork Liempo": "Fresh Pork Kasim/Pigue",
+    "Frozen Pork Kasim/Pigue Fresh & Frozen Pork Liempo": "Frozen Pork Kasim/Pigue",
+    "Fresh Pork Liempo Fresh Whole Chicken": "Fresh Pork Liempo",
+    "Frozen Pork Liempo Fresh Whole Chicken": "Frozen Pork Liempo",
+}
+# Same item under two labels in non-overlapping periods. Kept as a separate column
+# so the team can decide; `commodity` itself is never rewritten by this rule.
+SERIES_MERGES = {"Galunggong": "Galunggong (Local)"}
+
+EGG_COMMODITY = "Egg (Medium)"
+EGG_UNIT = "PHP/piece"
