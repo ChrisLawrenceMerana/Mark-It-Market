@@ -44,7 +44,7 @@ def _build_period_labels(raw: pd.DataFrame, month_row: int) -> dict:
 
 
 def load_cpi(path, start="2021-09-01", end="2025-12-01", drop_empty=True) -> pd.DataFrame:
-    """Read the CPI export and check its header (returns the raw sheet for now)."""
+    """Load the CPI export (returns the wide table for now)."""
     path = Path(path)
     if not path.exists():
         raise DataLoadError(f"CPI file not found: {path}")
@@ -56,4 +56,18 @@ def load_cpi(path, start="2021-09-01", end="2025-12-01", drop_empty=True) -> pd.
     month_row = _find_month_row(raw)
     labels = _build_period_labels(raw, month_row)
 
-    return raw
+    body = raw.iloc[month_row + 1:, :].copy()
+    body[0] = body[0].ffill()  # area appears only on the first row (merged cell)
+    keep = body[1].astype(str).str.match(CODE_RE)
+    body = body[keep]
+    if body.empty:
+        raise SchemaError("No CPI series rows found (expected '<code> - <label>')")
+    if not body[0].astype(str).str.contains("NCR").all():
+        raise SchemaError(f"Unexpected area(s) in CPI file: {body[0].unique().tolist()}")
+
+    parts = body[1].astype(str).str.extract(CODE_RE)
+    wide = pd.DataFrame({"cpi_code": parts["code"].values, "cpi_label": parts["label"].values})
+    for j, lab in labels.items():
+        wide[lab] = pd.to_numeric(body[j].values, errors="coerce")
+
+    return wide

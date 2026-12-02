@@ -129,3 +129,15 @@ def test_missing_month_header_raises(tmp_path):
     p = make_cpi_xlsx(tmp_path / "nohdr.xlsx", month_header=False)
     with pytest.raises(SchemaError):
         load_cpi(p, START, END)
+
+
+def test_no_series_rows_raises(tmp_path):
+    p = make_cpi_xlsx(tmp_path / "empty.xlsx", series={"not a code row": _values(1.0)})
+    with pytest.raises(SchemaError):
+        load_cpi(p, START, END)
+
+
+def test_wrong_area_raises(tmp_path):
+    p = make_cpi_xlsx(tmp_path / "area.xlsx", area="..Region IV-A (CALABARZON)")
+    with pytest.raises(SchemaError, match="area"):
+        load_cpi(p, START, END)
