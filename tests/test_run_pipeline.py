@@ -26,11 +26,23 @@ def write_year_files(folder: Path) -> None:
         )
 
 
-def run_args(tmp_path: Path, data_dir: Path) -> list[str]:
-    """Command-line arguments that keep every output inside ``tmp_path``."""
-    return ["--data-dir", str(data_dir),
+def run_args(tmp_path: Path, data_dir: Path, skip_merge: bool = True) -> list[str]:
+    """Command-line arguments that keep every output inside ``tmp_path``.
+
+    The CPI merge is skipped unless ``skip_merge`` is False.
+    """
+    args = ["--data-dir", str(data_dir),
             "--out-dir", str(tmp_path / "out"),
             "--log-file", str(tmp_path / "logs" / "run.log")]
+    if skip_merge:
+        args.append("--skip-merge")
+    return args
+
+
+def fake_clean(raw):
+    """Stand-in for clean_markets: returns the data and a one-row report."""
+    report = pd.DataFrame({"step": ["load"], "rows_after": [len(raw)]})
+    return raw, report
 
 
 # --- parse_args ------------------------------------------------------------
@@ -40,19 +52,18 @@ def test_parse_args_defaults():
     assert args.data_dir == "data/raw"
     assert args.out_dir == "data"
     assert args.log_file == "logs/run.log"
+    assert args.cpi_file == "data/raw/psa_cpi_ncr.xlsx"
+    assert args.mapping_file == "data/mapping/commodity_to_cpi.csv"
+    assert args.skip_merge is False
 
 
 def test_parse_args_overrides():
     args = run_pipeline.parse_args(
-        ["--data-dir", "in", "--out-dir", "out", "--log-file", "x.log"])
+        ["--data-dir", "in", "--out-dir", "out", "--log-file", "x.log",
+         "--cpi-file", "c.xlsx", "--mapping-file", "m.csv", "--skip-merge"])
     assert (args.data_dir, args.out_dir, args.log_file) == ("in", "out", "x.log")
-
-
-def fake_clean(raw):
-    """Stand-in for clean_markets: returns the data and a one-row report."""
-    report = pd.DataFrame({"step": ["load"], "rows_after": [len(raw)]})
-    return raw, report
-
+    assert (args.cpi_file, args.mapping_file) == ("c.xlsx", "m.csv")
+    assert args.skip_merge is True
 
 
 # --- main: loading ---------------------------------------------------------
@@ -103,6 +114,7 @@ def test_main_prints_report_and_output_paths(tmp_path, monkeypatch, capsys):
     assert "Saved:" in out
     assert "clean_markets.csv" in out
     assert "cleaning_report.csv" in out
+
 
 
 # --- command line entry point ----------------------------------------------

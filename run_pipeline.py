@@ -29,7 +29,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         argv: Argument list; defaults to ``sys.argv[1:]``.
 
     Returns:
-        Parsed options (``data_dir``, ``out_dir``, ``log_file``).
+        Parsed options (``data_dir``, ``out_dir``, ``log_file``, ``cpi_file``,
+        ``mapping_file``, ``skip_merge``).
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--data-dir", default="data/raw",
@@ -38,6 +39,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="folder for outputs (default: data)")
     parser.add_argument("--log-file", default="logs/run.log",
                         help="log file path (default: logs/run.log)")
+    parser.add_argument("--cpi-file", default="data/raw/psa_cpi_ncr.xlsx",
+                        help="PSA CPI export (default: data/raw/psa_cpi_ncr.xlsx)")
+    parser.add_argument("--mapping-file", default="data/mapping/commodity_to_cpi.csv",
+                        help="commodity-to-CPI mapping "
+                             "(default: data/mapping/commodity_to_cpi.csv)")
+    parser.add_argument("--skip-merge", action="store_true",
+                        help="stop after phase 2 (skips the CPI merge)")
     return parser.parse_args(argv)
 
 
