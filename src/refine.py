@@ -113,6 +113,12 @@ def refine_markets(
     out["price_mid"] = (out["price_low"] + out["price_high"]) / 2
     record("price_mid", len(out), out["price_mid"].notna().sum(), "rows_changed = rows with a midpoint; NaN if low or high is missing")
 
+    # 6. stable series id
+    before = len(out)
+    out["commodity_series"] = out["commodity"].replace(SERIES_MERGES)
+    record("commodity_series", before, (out["commodity_series"] != out["commodity"]).sum(),
+           f"relabelled items sharing one id: {SERIES_MERGES}")
+
     if out.duplicated(KEY).any():
         raise SchemaError("Duplicate (date, market, commodity) keys after refinement")
     return out.reset_index(drop=True), pd.DataFrame(report)

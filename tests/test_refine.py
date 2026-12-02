@@ -130,6 +130,20 @@ def test_price_mid_nan_when_one_side_missing():
     assert pd.isna(out.loc[0, "price_mid"])
 
 
+# ---------- 6. series id ----------
+
+def test_commodity_series_merges_galunggong_without_touching_commodity():
+    rows = [row(commodity="Galunggong"), row(date="2024-01-03", commodity="Galunggong (Local)")]
+    out, _ = refine_markets(frame(rows), min_commodity_dates=1)
+    assert set(out["commodity_series"]) == {"Galunggong (Local)"}
+    assert set(out["commodity"]) == {"Galunggong", "Galunggong (Local)"}
+
+
+def test_commodity_series_identity_for_others():
+    out, _ = refine_markets(frame([row(commodity="Tilapia")]), min_commodity_dates=1)
+    assert out.loc[0, "commodity_series"] == "Tilapia"
+
+
 # ---------- contract and robustness ----------
 
 def test_missing_required_column_raises():
