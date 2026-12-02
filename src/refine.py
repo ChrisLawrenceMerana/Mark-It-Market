@@ -109,6 +109,10 @@ def refine_markets(
            f"ratio to cell median > {outlier_ratio} or < 1/{outlier_ratio} "
            f"(cells with >= {min_cell_markets} markets); recoded={recode_outliers}")
 
+    # 5. midpoint
+    out["price_mid"] = (out["price_low"] + out["price_high"]) / 2
+    record("price_mid", len(out), out["price_mid"].notna().sum(), "rows_changed = rows with a midpoint; NaN if low or high is missing")
+
     if out.duplicated(KEY).any():
         raise SchemaError("Duplicate (date, market, commodity) keys after refinement")
     return out.reset_index(drop=True), pd.DataFrame(report)

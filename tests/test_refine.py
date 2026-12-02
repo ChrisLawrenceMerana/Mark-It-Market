@@ -91,17 +91,18 @@ def six_market_cell(outlier_price):
     return frame(rows)
 
 
-def test_outlier_flag_added_and_price_kept_by_default():
+def test_outlier_flagged_but_kept_by_default():
     out, _ = refine_markets(six_market_cell(500.0), min_commodity_dates=1)
     bad = out[out["market"] == "M5"].iloc[0]
-    assert bool(bad["outlier_flag"]) and bad["price_low"] == 500.0
-    assert out["outlier_flag"].sum() == 1 and len(out) == 6
+    assert bool(bad["outlier_flag"]) and bad["price_low"] == 500.0 and bad["price_mid"] == 500.0
+    assert out["outlier_flag"].sum() == 1
+    assert len(out) == 6
 
 
-def test_outlier_price_blanked_only_when_asked():
+def test_outlier_recoded_only_when_asked():
     out, _ = refine_markets(six_market_cell(500.0), min_commodity_dates=1, recode_outliers=True)
     bad = out[out["market"] == "M5"].iloc[0]
-    assert bool(bad["outlier_flag"]) and pd.isna(bad["price_low"])
+    assert bool(bad["outlier_flag"]) and pd.isna(bad["price_low"]) and pd.isna(bad["price_mid"])
 
 
 def test_small_cell_not_flagged():
@@ -115,6 +116,18 @@ def test_normal_variation_not_flagged():
     rows = [row(market=f"M{i}", low=40.0 + 5 * i, high=40.0 + 5 * i) for i in range(6)]
     out, _ = refine_markets(frame(rows), min_commodity_dates=1)
     assert not out["outlier_flag"].any()
+
+
+# ---------- 5. midpoint ----------
+
+def test_price_mid_is_average():
+    out, _ = refine_markets(frame([row(low=40.0, high=60.0)]), min_commodity_dates=1)
+    assert out.loc[0, "price_mid"] == 50.0
+
+
+def test_price_mid_nan_when_one_side_missing():
+    out, _ = refine_markets(frame([row(low=40.0, high=None)]), min_commodity_dates=1)
+    assert pd.isna(out.loc[0, "price_mid"])
 
 
 # ---------- contract and robustness ----------
