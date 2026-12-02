@@ -159,6 +159,16 @@ def test_short_history_flag_counts_priced_days_only():
     assert out.loc[out.market == "B", "short_history_market"].all()
 
 
+# ---------- 8. dtypes ----------
+
+def test_available_becomes_nullable_boolean():
+    rows = [row(available="True"), row(date="2024-01-03", available="False"),
+            row(date="2024-01-04", available=None)]
+    out, _ = refine_markets(frame(rows), min_commodity_dates=1)
+    assert str(out["available"].dtype) == "boolean"
+    assert out["available"].tolist()[:2] == [True, False] and pd.isna(out["available"].iloc[2])
+
+
 # ---------- contract and robustness ----------
 
 def test_missing_required_column_raises():
@@ -171,3 +181,27 @@ def test_input_not_modified():
     snapshot = df.copy()
     refine_markets(df, min_commodity_dates=1)
     assert_frame_equal(df, snapshot)
+
+
+def test_output_key_unique_and_report_consistent():
+    out, report = refine_markets(six_market_cell(500.0), min_commodity_dates=1)
+    assert not out.duplicated(["date", "market", "commodity"]).any()
+    assert list(report["step"]) == ["repair_labels", "drop_rare", "egg_unit", "outliers",
+                                    "price_mid", "commodity_series", "coverage", "dtypes"]
+    assert report["rows_after"].iloc[-1] == len(out)
+
+
+def test_running_twice_gives_same_result():
+    rows = (many_dates("Egg (Medium)", 3, unit="PHP/piece", low=8.0, high=8.0)
+            + [row(date="2024-02-01", commodity="Egg (Medium)", unit="PHP/piece", low=240.0, high=250.0)]
+            + [row(date="2023-11-17", commodity="Fresh Pork Liempo Fresh Whole Chicken")])
+    rows += six_market_cell(500.0).to_dict("records")
+    once, _ = refine_markets(frame(rows), min_commodity_dates=1)
+    twice, _ = refine_markets(once, min_commodity_dates=1)
+    assert_frame_equal(once, twice)
+
+
+def test_empty_frame_returns_empty():
+    empty = frame([row()]).iloc[0:0]
+    out, report = refine_markets(empty, min_commodity_dates=1)
+    assert len(out) == 0 and len(report) == 8

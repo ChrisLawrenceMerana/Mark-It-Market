@@ -126,6 +126,13 @@ def refine_markets(
     record("coverage", before, out["short_history_market"].sum(),
            f"rows flagged for markets with < {min_market_days} priced days")
 
+    # 8. dtypes
+    before = len(out)
+    if "available" in out.columns:
+        out["available"] = out["available"].map(
+            {True: True, False: False, "True": True, "False": False}).astype("boolean")
+    record("dtypes", before, 0, "available -> nullable boolean")
+
     if out.duplicated(KEY).any():
         raise SchemaError("Duplicate (date, market, commodity) keys after refinement")
     return out.reset_index(drop=True), pd.DataFrame(report)
