@@ -136,3 +136,13 @@ def refine_markets(
     if out.duplicated(KEY).any():
         raise SchemaError("Duplicate (date, market, commodity) keys after refinement")
     return out.reset_index(drop=True), pd.DataFrame(report)
+
+
+def market_coverage(df: pd.DataFrame, min_days: int = 100) -> pd.DataFrame:
+    """One row per market: first/last priced date, priced days, rows, short-history flag."""
+    priced = df[df["price_mid"].notna()]
+    cov = priced.groupby("market").agg(first_date=("date", "min"), last_date=("date", "max"),
+                                       priced_days=("date", "nunique"), priced_rows=("price_mid", "size"))
+    cov = cov.reindex(sorted(df["market"].unique())).fillna({"priced_days": 0, "priced_rows": 0})
+    cov["short_history"] = cov["priced_days"] < min_days
+    return cov.sort_values("priced_days").reset_index()

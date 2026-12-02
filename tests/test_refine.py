@@ -4,7 +4,7 @@ import pytest
 from pandas.testing import assert_frame_equal
 
 from src.loading import SchemaError
-from src.refine import LABEL_FIXES, refine_markets
+from src.refine import LABEL_FIXES, market_coverage, refine_markets
 
 
 def row(date="2024-01-02", market="A", commodity="Tomato", unit="PHP/kg",
@@ -157,6 +157,14 @@ def test_short_history_flag_counts_priced_days_only():
     out, _ = refine_markets(coverage_frame(), min_commodity_dates=1, min_market_days=3)
     assert not out.loc[out.market == "A", "short_history_market"].any()
     assert out.loc[out.market == "B", "short_history_market"].all()
+
+
+def test_market_coverage_table():
+    out, _ = refine_markets(coverage_frame(), min_commodity_dates=1, min_market_days=3)
+    cov = market_coverage(out, min_days=3).set_index("market")
+    assert cov.loc["A", "priced_days"] == 3 and cov.loc["B", "priced_days"] == 2
+    assert cov.loc["B", "short_history"] and not cov.loc["A", "short_history"]
+    assert cov.loc["A", "first_date"] == pd.Timestamp("2024-01-01")
 
 
 # ---------- 8. dtypes ----------
