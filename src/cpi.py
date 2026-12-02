@@ -25,3 +25,18 @@ def _find_month_row(raw: pd.DataFrame) -> int:
         if raw.iloc[i].isin(MONTHS).sum() >= 12:
             return i
     raise SchemaError("Could not find the month header row (Jan..Dec) in CPI file")
+
+
+def _build_period_labels(raw: pd.DataFrame, month_row: int) -> dict:
+    """Map column index -> 'YYYY Mon' for monthly columns ('Ave' columns skipped)."""
+    years = raw.iloc[month_row - 1].ffill()
+    labels = {}
+    for j in range(2, raw.shape[1]):
+        month = raw.iat[month_row, j]
+        if month in MONTHS:
+            try:
+                year = str(int(float(years.iat[j])))
+            except (TypeError, ValueError) as exc:
+                raise SchemaError(f"Bad year header at column {j}: {years.iat[j]!r}") from exc
+            labels[j] = f"{year} {month}"
+    return labels

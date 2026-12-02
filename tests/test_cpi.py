@@ -8,7 +8,7 @@ One test checks the real file if it has been downloaded.
 import pandas as pd
 import pytest
 
-from src.cpi import _find_month_row
+from src.cpi import _build_period_labels, _find_month_row
 from src.loading import SchemaError
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -35,3 +35,30 @@ def test_find_month_row_needs_all_twelve_months():
 def test_find_month_row_raises_when_absent():
     with pytest.raises(SchemaError):
         _find_month_row(pd.DataFrame([[None] * 14 for _ in range(6)]))
+
+
+# ---------- period labels ----------
+
+def _header_frame(first_year="2021"):
+    """Year row (year only on the first column of each block) + month row."""
+    year_row = [None, None, first_year] + [None] * 12 + ["2022"] + [None] * 12
+    month_row = [None, None] + MONTHS + ["Ave"] + MONTHS + ["Ave"]
+    return pd.DataFrame([year_row, month_row])
+
+
+def test_period_labels_span_year_blocks_and_skip_ave():
+    labels = _build_period_labels(_header_frame(), 1)
+    assert len(labels) == 24
+    assert labels[2] == "2021 Jan" and labels[13] == "2021 Dec"
+    assert labels[15] == "2022 Jan" and labels[26] == "2022 Dec"
+    assert 14 not in labels and 27 not in labels      # the 'Ave' columns
+
+
+def test_period_labels_accept_numeric_years():
+    labels = _build_period_labels(_header_frame(first_year=2021.0), 1)
+    assert labels[2] == "2021 Jan"
+
+
+def test_period_labels_bad_year_raises():
+    with pytest.raises(SchemaError, match="Bad year"):
+        _build_period_labels(_header_frame(first_year="abc"), 1)
