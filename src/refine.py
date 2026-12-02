@@ -94,6 +94,21 @@ def refine_markets(
     _blank_prices(out, bad)
     record("egg_unit", before, bad.sum(), f"egg price > {egg_max_per_piece} per piece set to NaN")
 
+    # 4. outliers relative to the (date, commodity) median across markets
+    before = len(out)
+    mid = (out["price_low"] + out["price_high"]) / 2
+    grp = mid.groupby([out["date"], out["commodity"]])
+    n_cell, med = grp.transform("count"), grp.transform("median")
+    ratio = mid / med
+    flag = (n_cell >= min_cell_markets) & ((ratio > outlier_ratio) | (ratio < 1 / outlier_ratio))
+    previous = out["outlier_flag"].fillna(False).astype(bool) if "outlier_flag" in out else False
+    out["outlier_flag"] = flag | previous      # keeps earlier flags, so a second run is stable
+    if recode_outliers:
+        _blank_prices(out, flag)
+    record("outliers", before, flag.sum(),
+           f"ratio to cell median > {outlier_ratio} or < 1/{outlier_ratio} "
+           f"(cells with >= {min_cell_markets} markets); recoded={recode_outliers}")
+
     if out.duplicated(KEY).any():
         raise SchemaError("Duplicate (date, market, commodity) keys after refinement")
     return out.reset_index(drop=True), pd.DataFrame(report)

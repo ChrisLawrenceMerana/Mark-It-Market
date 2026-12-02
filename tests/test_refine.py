@@ -1,6 +1,7 @@
 """Tests for src/refine.py (phase-2 refinement of clean_markets.csv)."""
 import pandas as pd
 import pytest
+from pandas.testing import assert_frame_equal
 
 from src.loading import SchemaError
 from src.refine import LABEL_FIXES, refine_markets
@@ -82,8 +83,49 @@ def test_high_price_for_other_commodity_not_touched_by_egg_rule():
     assert out.loc[0, "price_high"] == 250
 
 
+# ---------- 4. outliers ----------
+
+def six_market_cell(outlier_price):
+    rows = [row(market=f"M{i}", low=50.0, high=50.0) for i in range(5)]
+    rows.append(row(market="M5", low=outlier_price, high=outlier_price))
+    return frame(rows)
+
+
+def test_outlier_flag_added_and_price_kept_by_default():
+    out, _ = refine_markets(six_market_cell(500.0), min_commodity_dates=1)
+    bad = out[out["market"] == "M5"].iloc[0]
+    assert bool(bad["outlier_flag"]) and bad["price_low"] == 500.0
+    assert out["outlier_flag"].sum() == 1 and len(out) == 6
+
+
+def test_outlier_price_blanked_only_when_asked():
+    out, _ = refine_markets(six_market_cell(500.0), min_commodity_dates=1, recode_outliers=True)
+    bad = out[out["market"] == "M5"].iloc[0]
+    assert bool(bad["outlier_flag"]) and pd.isna(bad["price_low"])
+
+
+def test_small_cell_not_flagged():
+    rows = [row(market=f"M{i}", low=50.0, high=50.0) for i in range(3)]
+    rows.append(row(market="M3", low=500.0, high=500.0))
+    out, _ = refine_markets(frame(rows), min_commodity_dates=1, min_cell_markets=5)
+    assert not out["outlier_flag"].any()
+
+
+def test_normal_variation_not_flagged():
+    rows = [row(market=f"M{i}", low=40.0 + 5 * i, high=40.0 + 5 * i) for i in range(6)]
+    out, _ = refine_markets(frame(rows), min_commodity_dates=1)
+    assert not out["outlier_flag"].any()
+
+
 # ---------- contract and robustness ----------
 
 def test_missing_required_column_raises():
     with pytest.raises(SchemaError, match="unit"):
         refine_markets(frame([row()]).drop(columns="unit"))
+
+
+def test_input_not_modified():
+    df = six_market_cell(500.0)
+    snapshot = df.copy()
+    refine_markets(df, min_commodity_dates=1)
+    assert_frame_equal(df, snapshot)
