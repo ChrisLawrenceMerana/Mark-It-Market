@@ -19,11 +19,12 @@ Flags are added instead of deleting rows wherever a later analysis may reasonabl
 differently (short-history markets, outliers).
 """
 import logging
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from src.loading import SchemaError
+from src.loading import DataLoadError, SchemaError
 
 logger = logging.getLogger(__name__)
 
@@ -146,3 +147,23 @@ def market_coverage(df: pd.DataFrame, min_days: int = 100) -> pd.DataFrame:
     cov = cov.reindex(sorted(df["market"].unique())).fillna({"priced_days": 0, "priced_rows": 0})
     cov["short_history"] = cov["priced_days"] < min_days
     return cov.sort_values("priced_days").reset_index()
+
+
+def run_refine(input_path="data/clean_markets.csv", output_path="data/clean_markets_v2.csv",
+               report_path="data/refine_report.csv", coverage_path="data/market_coverage.csv", **kwargs):
+    """Read phase-1 output, refine it, and write the data, report and coverage tables."""
+    input_path = Path(input_path)
+    if not input_path.exists():
+        raise DataLoadError(f"Phase-1 output not found: {input_path} (run run_pipeline.py first)")
+    try:
+        df = pd.read_csv(input_path, parse_dates=["date"], low_memory=False)
+    except Exception as exc:
+        raise DataLoadError(f"Cannot read {input_path}: {exc}") from exc
+
+    refined, report = refine_markets(df, **kwargs)
+    coverage = market_coverage(refined, kwargs.get("min_market_days", 100))
+    for path, frame in ((output_path, refined), (report_path, report), (coverage_path, coverage)):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        frame.to_csv(path, index=False)
+    logger.info("Saved %s (%d rows), %s, %s", output_path, len(refined), report_path, coverage_path)
+    return refined, report, coverage

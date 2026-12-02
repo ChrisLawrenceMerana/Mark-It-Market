@@ -3,8 +3,8 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 
-from src.loading import SchemaError
-from src.refine import LABEL_FIXES, market_coverage, refine_markets
+from src.loading import DataLoadError, SchemaError
+from src.refine import LABEL_FIXES, market_coverage, refine_markets, run_refine
 
 
 def row(date="2024-01-02", market="A", commodity="Tomato", unit="PHP/kg",
@@ -213,3 +213,20 @@ def test_empty_frame_returns_empty():
     empty = frame([row()]).iloc[0:0]
     out, report = refine_markets(empty, min_commodity_dates=1)
     assert len(out) == 0 and len(report) == 8
+
+
+# ---------- file runner ----------
+
+def test_run_refine_writes_outputs(tmp_path):
+    src = tmp_path / "clean.csv"
+    six_market_cell(500.0).to_csv(src, index=False)
+    refined, report, cov = run_refine(src, tmp_path / "v2.csv", tmp_path / "rep.csv",
+                                      tmp_path / "cov.csv", min_commodity_dates=1)
+    assert (tmp_path / "v2.csv").exists() and (tmp_path / "rep.csv").exists()
+    assert (tmp_path / "cov.csv").exists()
+    assert len(pd.read_csv(tmp_path / "v2.csv")) == len(refined)
+
+
+def test_run_refine_missing_input_raises(tmp_path):
+    with pytest.raises(DataLoadError):
+        run_refine(tmp_path / "nope.csv", tmp_path / "o.csv", tmp_path / "r.csv", tmp_path / "c.csv")
