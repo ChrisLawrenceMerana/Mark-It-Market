@@ -1,12 +1,24 @@
-"""Run the loading and cleaning pipeline end to end.
+"""Run the full data pipeline end to end: load, clean, refine, merge with CPI.
 
 Usage (from the project root):
     python run_pipeline.py
     python run_pipeline.py --data-dir data/raw --out-dir data --log-file logs/run.log
+    python run_pipeline.py --skip-merge        # stop after phase 2 (no CPI needed)
 
-Outputs:
-    <out-dir>/clean_markets.csv     cleaned market-level prices
-    <out-dir>/cleaning_report.csv   before/after row counts for every step
+Stages:
+    1. load + clean   (src.loading, src.cleaning)
+    2. refine         (src.refine)
+    3. merge with CPI (src.merge)
+
+Outputs (all under <out-dir>):
+    clean_markets.csv      phase 1: cleaned market-level prices
+    cleaning_report.csv    phase 1: before/after row counts for every step
+    clean_markets_v2.csv   phase 2: refined prices (flags, midpoint, series id)
+    refine_report.csv      phase 2: rows affected by every step
+    market_coverage.csv    phase 2: priced days per market
+    merged_monthly.csv     phase 3: monthly prices joined to CPI
+    merge_checks.csv       phase 3: row-count, unmatched and cardinality checks
+    cpi_validity.csv       phase 3: price vs CPI month-on-month correlations
 """
 
 from __future__ import annotations
