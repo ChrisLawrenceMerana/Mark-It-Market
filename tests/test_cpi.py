@@ -8,11 +8,58 @@ One test checks the real file if it has been downloaded.
 import pandas as pd
 import pytest
 
-from src.cpi import _build_period_labels, _find_month_row
-from src.loading import SchemaError
+from src.cpi import _build_period_labels, _find_month_row, load_cpi
+from src.loading import DataLoadError, SchemaError
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+AREA = "..National Capital Region (NCR)"
+START, END = "2021-09-01", "2022-02-01"  # 6 months, spans a year boundary
+
+
+def _values(base):
+    """24 monthly values for 2021 Jan .. 2022 Dec: base, base+1, ..."""
+    return [base + i for i in range(24)]
+
+
+def default_series():
+    return {
+        "0 - ALL ITEMS": _values(100.0),
+        "01 - FOOD AND NON-ALCOHOLIC BEVERAGES": _values(200.0),
+        "01.1.1.12 - Rice": _values(300.0),
+        "02.900 - NON-FOOD": _values(400.0),
+    }
+
+
+def make_cpi_xlsx(path, series=None, area=AREA, footer=True, month_header=True):
+    """Write a workbook with the same layout as the OpenSTAT export."""
+    series = default_series() if series is None else series
+    ncols = 2 + 2 * 13
+    title = ["Consumer Price Index for All Income Households (2018=100)"] + [None] * (ncols - 1)
+    blank = [None] * ncols
+    year_row, month_row = [None, None], [None, None]
+    for year in ("2021", "2022"):
+        year_row += [year] + [None] * 12          # merged cell: year only on first column
+        month_row += MONTHS + ["Ave"]
+    rows = [title, blank, year_row, month_row if month_header else [None] * ncols]
+    first = True
+    for label, vals in series.items():
+        vals = list(vals)
+        line = [area if first else None, label]
+        line += vals[:12] + [999.0] + vals[12:] + [999.0]  # 999 marks the Ave columns
+        rows.append(line)
+        first = False
+    if footer:
+        rows += [blank, ["Internal reference code:"] + [None] * (ncols - 1),
+                 ["TESTCODE"] + [None] * (ncols - 1)]
+    pd.DataFrame(rows).to_excel(path, header=False, index=False)
+    return path
+
+
+@pytest.fixture
+def cpi_path(tmp_path):
+    return make_cpi_xlsx(tmp_path / "cpi.xlsx")
 
 
 # ---------- header detection ----------
@@ -62,3 +109,23 @@ def test_period_labels_accept_numeric_years():
 def test_period_labels_bad_year_raises():
     with pytest.raises(SchemaError, match="Bad year"):
         _build_period_labels(_header_frame(first_year="abc"), 1)
+
+
+# ---------- error handling ----------
+
+def test_missing_file_raises(tmp_path):
+    with pytest.raises(DataLoadError):
+        load_cpi(tmp_path / "nope.xlsx")
+
+
+def test_non_excel_file_raises(tmp_path):
+    bad = tmp_path / "fake.xlsx"
+    bad.write_text("this is not an excel file")
+    with pytest.raises(DataLoadError):
+        load_cpi(bad)
+
+
+def test_missing_month_header_raises(tmp_path):
+    p = make_cpi_xlsx(tmp_path / "nohdr.xlsx", month_header=False)
+    with pytest.raises(SchemaError):
+        load_cpi(p, START, END)

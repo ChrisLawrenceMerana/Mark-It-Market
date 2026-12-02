@@ -6,10 +6,11 @@ reshapes it to a tidy long table and validates it. It does not join or aggregate
 """
 import logging
 import re
+from pathlib import Path
 
 import pandas as pd
 
-from src.loading import SchemaError
+from src.loading import DataLoadError, SchemaError
 
 logger = logging.getLogger(__name__)
 
@@ -40,3 +41,19 @@ def _build_period_labels(raw: pd.DataFrame, month_row: int) -> dict:
                 raise SchemaError(f"Bad year header at column {j}: {years.iat[j]!r}") from exc
             labels[j] = f"{year} {month}"
     return labels
+
+
+def load_cpi(path, start="2021-09-01", end="2025-12-01", drop_empty=True) -> pd.DataFrame:
+    """Read the CPI export and check its header (returns the raw sheet for now)."""
+    path = Path(path)
+    if not path.exists():
+        raise DataLoadError(f"CPI file not found: {path}")
+    try:
+        raw = pd.read_excel(path, header=None)
+    except Exception as exc:  # corrupt or non-Excel file
+        raise DataLoadError(f"Cannot read CPI file {path}: {exc}") from exc
+
+    month_row = _find_month_row(raw)
+    labels = _build_period_labels(raw, month_row)
+
+    return raw
