@@ -103,6 +103,30 @@ def test_main_does_not_clean_or_save_when_loading_fails(tmp_path, monkeypatch):
     assert not (tmp_path / "out" / "clean_markets.csv").exists()
 
 
+# --- main: refine stage ----------------------------------------------------
+
+def test_main_writes_refine_outputs(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    write_year_files(tmp_path)
+    code = run_pipeline.main(run_args(tmp_path, tmp_path))
+    assert code == 0
+    out = tmp_path / "out"
+    for name in ("clean_markets_v2.csv", "refine_report.csv", "market_coverage.csv"):
+        assert (out / name).exists(), name
+    assert not (out / "merged_monthly.csv").exists()
+
+
+def test_main_returns_1_when_refine_fails(tmp_path, monkeypatch, capsys):
+    def boom(**kwargs):
+        raise loading.DataLoadError("refine boom")
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    monkeypatch.setattr(run_pipeline, "run_refine", boom)
+    write_year_files(tmp_path)
+    code = run_pipeline.main(run_args(tmp_path, tmp_path))
+    assert code == 1
+    assert "refine boom" in capsys.readouterr().err
+
+
 # --- main: console summary -------------------------------------------------
 
 def test_main_prints_report_and_output_paths(tmp_path, monkeypatch, capsys):
@@ -114,7 +138,7 @@ def test_main_prints_report_and_output_paths(tmp_path, monkeypatch, capsys):
     assert "Saved:" in out
     assert "clean_markets.csv" in out
     assert "cleaning_report.csv" in out
-
+    assert "clean_markets_v2.csv" in out
 
 
 # --- command line entry point ----------------------------------------------
