@@ -121,6 +121,30 @@ def test_merge_keeps_row_count_and_adds_cpi(tmp_path):
     assert vals["rows_unmapped_commodity"] == 0 and vals["rows_no_cpi_for_month"] == 0
 
 
+def test_unmapped_commodity_raises_when_strict(tmp_path):
+    monthly = pd.concat([make_monthly(), make_monthly().assign(commodity="Tilapia")])
+    with pytest.raises(MergeCheckError, match="unmapped"):
+        run_merge(tmp_path, monthly)
+
+
+def test_unmapped_commodity_reported_when_not_strict(tmp_path):
+    monthly = pd.concat([make_monthly(), make_monthly().assign(commodity="Tilapia")])
+    merged, checks = run_merge(tmp_path, monthly, strict=False)
+    assert len(merged) == len(monthly)
+    row = checks.set_index("check").loc["rows_unmapped_commodity"]
+    assert row["value"] == len(make_monthly()) and "Tilapia" in row["detail"]
+
+
+def test_month_missing_from_cpi_is_counted(tmp_path):
+    cpi = make_cpi()
+    cpi = cpi[cpi["month"] != "2021-12-01"]
+    with pytest.raises(MergeCheckError, match="no CPI"):
+        run_merge(tmp_path, cpi=cpi)
+    _, checks = run_merge(tmp_path, cpi=cpi, strict=False)
+    row = checks.set_index("check").loc["rows_no_cpi_for_month"]
+    assert row["value"] == 4 and "2021-12" in row["detail"]
+
+
 def test_duplicate_cpi_keys_fail_cardinality(tmp_path):
     cpi = make_cpi()
     cpi = pd.concat([cpi, cpi.iloc[:1]])

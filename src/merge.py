@@ -62,7 +62,7 @@ def rebase_cpi(cpi: pd.DataFrame, base_month="2021-09-01") -> pd.DataFrame:
 
 
 def merge_with_cpi(monthly: pd.DataFrame, mapping: pd.DataFrame, cpi: pd.DataFrame, strict: bool = True):
-    """Return (merged, checks). The checks are reported but not enforced yet."""
+    """Return (merged, checks). With strict=True any failed check raises MergeCheckError."""
     n_left = len(monthly)
     try:
         step1 = monthly.merge(mapping[MAPPING_COLUMNS], on="commodity", how="left", validate="many_to_one")
@@ -84,4 +84,16 @@ def merge_with_cpi(monthly: pd.DataFrame, mapping: pd.DataFrame, cpi: pd.DataFra
     for _, r in checks.iterrows():
         logger.info("merge check %s = %s %s", r["check"], r["value"], r["detail"])
 
+    problems = []
+    if len(merged) != n_left:
+        problems.append(f"row count changed {n_left} -> {len(merged)}")
+    if unmapped.any():
+        problems.append(f"{int(unmapped.sum())} rows with unmapped commodity")
+    if no_cpi.any():
+        problems.append(f"{int(no_cpi.sum())} rows with no CPI value for their month")
+    if problems:
+        message = "; ".join(problems)
+        if strict:
+            raise MergeCheckError(message)
+        logger.warning("Merge checks failed (strict=False, continuing): %s", message)
     return merged, checks
