@@ -59,3 +59,29 @@ def rebase_cpi(cpi: pd.DataFrame, base_month="2021-09-01") -> pd.DataFrame:
     out = cpi.merge(base, on="cpi_code", how="left", validate="many_to_one")
     out["cpi_rebased"] = out["cpi"] / out["_base"] * 100
     return out.drop(columns="_base")
+
+
+def merge_with_cpi(monthly: pd.DataFrame, mapping: pd.DataFrame, cpi: pd.DataFrame, strict: bool = True):
+    """Return (merged, checks). The checks are reported but not enforced yet."""
+    n_left = len(monthly)
+    try:
+        step1 = monthly.merge(mapping[MAPPING_COLUMNS], on="commodity", how="left", validate="many_to_one")
+        cpi_cols = cpi[["month", "cpi_code", "cpi_label", "cpi", "cpi_rebased"]]
+        merged = step1.merge(cpi_cols, on=["month", "cpi_code"], how="left", validate="many_to_one")
+    except pd.errors.MergeError as exc:
+        raise MergeCheckError(f"Cardinality check failed: {exc}") from exc
+
+    unmapped = merged["cpi_code"].isna()
+    no_cpi = merged["cpi_code"].notna() & merged["cpi"].isna()
+    checks = pd.DataFrame([
+        ("rows_before_merge", n_left, ""),
+        ("rows_after_merge", len(merged), "must equal rows_before_merge"),
+        ("rows_unmapped_commodity", int(unmapped.sum()), ", ".join(sorted(merged.loc[unmapped, "commodity"].unique()))),
+        ("rows_no_cpi_for_month", int(no_cpi.sum()), ", ".join(sorted(merged.loc[no_cpi, "month"].dt.strftime("%Y-%m").unique()))),
+        ("cpi_codes_used", int(merged["cpi_code"].nunique()), ""),
+        ("months_covered", int(merged["month"].nunique()), ""),
+    ], columns=["check", "value", "detail"])
+    for _, r in checks.iterrows():
+        logger.info("merge check %s = %s %s", r["check"], r["value"], r["detail"])
+
+    return merged, checks

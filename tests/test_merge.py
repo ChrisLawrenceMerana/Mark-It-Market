@@ -4,7 +4,8 @@ import pandas as pd
 import pytest
 
 from src.loading import DataLoadError, SchemaError
-from src.merge import load_mapping, monthly_prices, rebase_cpi
+from src.merge import (MergeCheckError, load_mapping, merge_with_cpi, monthly_prices,
+                       rebase_cpi)
 
 
 MONTHS = pd.date_range("2021-09-01", periods=14, freq="MS")
@@ -30,6 +31,15 @@ def make_mapping(tmp_path, extra=None, dup=False, bad_code=False):
     path = tmp_path / "map.csv"
     pd.DataFrame(rows, columns=["commodity", "cpi_code", "analysis_group"]).to_csv(path, index=False)
     return path
+
+
+def make_monthly():
+    rows = []
+    for m in MONTHS:
+        for market in ("A", "B"):
+            rows.append({"month": m, "market": market, "commodity": "Rice", "price": 45.0, "n_days": 20})
+            rows.append({"month": m, "market": market, "commodity": "Cabbage", "price": 80.0, "n_days": 20})
+    return pd.DataFrame(rows)
 
 
 # ---------- monthly_prices ----------
@@ -91,3 +101,28 @@ def test_rebase_is_100_at_base_month():
     base = r[r["month"] == "2021-09-01"]
     assert np.allclose(base["cpi_rebased"], 100.0)
     assert (r.loc[r["month"] > "2021-09-01", "cpi_rebased"] > 100).all()
+
+
+# ---------- merge checks ----------
+
+def run_merge(tmp_path, monthly=None, cpi=None, strict=True):
+    cpi = rebase_cpi(make_cpi() if cpi is None else cpi)
+    mapping = load_mapping(make_mapping(tmp_path), cpi)
+    return merge_with_cpi(make_monthly() if monthly is None else monthly, mapping, cpi, strict=strict)
+
+
+def test_merge_keeps_row_count_and_adds_cpi(tmp_path):
+    monthly = make_monthly()
+    merged, checks = run_merge(tmp_path, monthly)
+    assert len(merged) == len(monthly)
+    assert merged["cpi"].notna().all() and merged["analysis_group"].notna().all()
+    vals = checks.set_index("check")["value"]
+    assert vals["rows_before_merge"] == vals["rows_after_merge"] == len(monthly)
+    assert vals["rows_unmapped_commodity"] == 0 and vals["rows_no_cpi_for_month"] == 0
+
+
+def test_duplicate_cpi_keys_fail_cardinality(tmp_path):
+    cpi = make_cpi()
+    cpi = pd.concat([cpi, cpi.iloc[:1]])
+    with pytest.raises(MergeCheckError, match="Cardinality"):
+        run_merge(tmp_path, cpi=cpi)
