@@ -144,6 +144,21 @@ def test_commodity_series_identity_for_others():
     assert out.loc[0, "commodity_series"] == "Tilapia"
 
 
+# ---------- 7. coverage ----------
+
+def coverage_frame():
+    rows = [row(date=f"2024-01-0{d}", market="A") for d in (1, 2, 3)]
+    rows += [row(date=f"2024-01-0{d}", market="B") for d in (1, 2)]
+    rows.append(row(date="2024-01-03", market="B", low=None, high=None))  # unpriced day
+    return frame(rows).drop_duplicates(["date", "market", "commodity"], keep="last")
+
+
+def test_short_history_flag_counts_priced_days_only():
+    out, _ = refine_markets(coverage_frame(), min_commodity_dates=1, min_market_days=3)
+    assert not out.loc[out.market == "A", "short_history_market"].any()
+    assert out.loc[out.market == "B", "short_history_market"].all()
+
+
 # ---------- contract and robustness ----------
 
 def test_missing_required_column_raises():

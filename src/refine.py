@@ -119,6 +119,13 @@ def refine_markets(
     record("commodity_series", before, (out["commodity_series"] != out["commodity"]).sum(),
            f"relabelled items sharing one id: {SERIES_MERGES}")
 
+    # 7. market coverage flag
+    before = len(out)
+    days = out.loc[out["price_mid"].notna()].groupby("market")["date"].nunique()
+    out["short_history_market"] = out["market"].map(days).fillna(0) < min_market_days
+    record("coverage", before, out["short_history_market"].sum(),
+           f"rows flagged for markets with < {min_market_days} priced days")
+
     if out.duplicated(KEY).any():
         raise SchemaError("Duplicate (date, market, commodity) keys after refinement")
     return out.reset_index(drop=True), pd.DataFrame(report)
