@@ -71,7 +71,8 @@ def cpi_path(tmp_path):
 def _raw_with_month_row(index, months=MONTHS):
     rows = [[None] * 14 for _ in range(6)]
     rows[index] = [None, None] + list(months)
-    return pd.DataFrame(rows)
+    width = max(len(r) for r in rows)
+    return pd.DataFrame([list(r) + [None] * (width - len(r)) for r in rows])
 
 
 def test_find_month_row_returns_its_index():

@@ -142,7 +142,7 @@ def coerce_types(df: pd.DataFrame, name: str = "data") -> pd.DataFrame:
     for col in ["market", "commodity", "unit", "city", "source_file"]:
         out[col] = out[col].astype("string").str.strip()
 
-    parsed = pd.to_datetime(out["date"], errors="coerce")
+    parsed = pd.to_datetime(out["date"].str.strip(), format="ISO8601", errors="coerce")
     bad_dates = int(parsed.isna().sum() - out["date"].isna().sum())
     if bad_dates:
         logger.warning("%s: %d unparseable date(s) set to NaT", name, bad_dates)
