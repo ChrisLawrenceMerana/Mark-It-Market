@@ -1,14 +1,17 @@
-"""Run the full data pipeline end to end: load, clean, refine, merge with CPI.
+"""Run everything end to end: load, clean, refine, merge with CPI, diagnostics, Q1-Q3.
 
 Usage (from the project root):
     python run_pipeline.py
     python run_pipeline.py --data-dir data/raw --out-dir data --log-file logs/run.log
-    python run_pipeline.py --skip-merge        # stop after phase 2 (no CPI needed)
+    python run_pipeline.py --skip-merge        # skip the CPI merge (no CPI file needed)
+    python run_pipeline.py --skip-analysis     # stop after the data stages (1-3)
 
 Stages:
     1. load + clean   (src.loading, src.cleaning)
     2. refine         (src.refine)
     3. merge with CPI (src.merge)
+    4. diagnostics    (src.diagnostics, src.plots_coverage)
+    5. analysis       (src.q1_volatility, q2_prices, q3_robustness and their plots)
 
 Outputs (all under <out-dir>):
     clean_markets.csv      phase 1: cleaned market-level prices
@@ -19,6 +22,10 @@ Outputs (all under <out-dir>):
     merged_monthly.csv     phase 3: monthly prices joined to CPI
     merge_checks.csv       phase 3: row-count, unmatched and cardinality checks
     cpi_validity.csv       phase 3: price vs CPI month-on-month correlations
+    diag_*.csv, p4_*.png   phase 4: missingness, market quality, audit summary, figures
+    q1_*.csv, suspect_dates_review.csv, q2_market_summary.csv, q3_*.csv,
+    q3_*.png               phase 5: analysis tables (and Q3 figures)
+    <figures-dir>/q1_volatility.png, q2_markets.png   phase 5: Q1 and Q2 figures
 """
 
 from __future__ import annotations
@@ -28,9 +35,23 @@ import logging
 import sys
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+
 from src.cleaning import clean_markets
+from src.diagnostics import run_diagnostics
 from src.loading import DataLoadError, SchemaError, load_markets, setup_logging
 from src.merge import MergeCheckError, run_merge
+from src.plots_coverage import run_coverage_plots
+from src.plots_q1 import plot_q1
+from src.plots_q2 import plot_q2
+from src.plots_q3 import run_plots as run_q3_plots
+from src.q1_volatility import run_q1
+from src.q2_prices import run_q2
+from src.q3_robustness import run_q3
 from src.refine import run_refine
 
 logger = logging.getLogger("run_pipeline")
@@ -44,7 +65,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     Returns:
         Parsed options (``data_dir``, ``out_dir``, ``log_file``, ``cpi_file``,
-        ``mapping_file``, ``skip_merge``).
+        ``mapping_file``, ``figures_dir``, ``skip_merge``, ``skip_analysis``).
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--data-dir", default="data/raw",
@@ -58,9 +79,50 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--mapping-file", default="data/mapping/commodity_to_cpi.csv",
                         help="commodity-to-CPI mapping "
                              "(default: data/mapping/commodity_to_cpi.csv)")
+    parser.add_argument("--figures-dir", default="figures",
+                        help="folder for the Q1 and Q2 figures (default: figures)")
     parser.add_argument("--skip-merge", action="store_true",
-                        help="stop after phase 2 (skips the CPI merge)")
+                        help="skip the CPI merge (phase 3)")
+    parser.add_argument("--skip-analysis", action="store_true",
+                        help="stop after the data stages: skips diagnostics and Q1-Q3")
     return parser.parse_args(argv)
+
+
+def run_analysis(refined_path: Path, out_dir: Path, figures_dir: Path,
+                 mapping_path: str) -> None:
+    """Run the diagnostics and the Q1-Q3 analyses with their figures.
+
+    Args:
+        refined_path: ``clean_markets_v2.csv`` from phase 2.
+        out_dir: Folder for tables (and the Q3 / coverage figures).
+        figures_dir: Folder for the Q1 and Q2 figures.
+        mapping_path: Commodity-to-CPI mapping (Q3 uses it for analysis groups).
+
+    Raises:
+        DataLoadError, SchemaError: If an input is missing or invalid.
+    """
+    # ---- Phase 4: diagnostics ----
+    run_diagnostics(refined_path, out_dir)
+    run_coverage_plots(out_dir, out_dir)
+    print(f"Saved: diagnostics tables and figures in {out_dir}")
+
+    # ---- Phase 5: Q1-Q3 ----
+    figures_dir.mkdir(parents=True, exist_ok=True)
+    run_q1(refined_path, out_dir)
+    fig = plot_q1(pd.read_csv(out_dir / "q1_volatility.csv"))
+    fig.savefig(figures_dir / "q1_volatility.png", dpi=200)
+    plt.close(fig)
+
+    q2_path = out_dir / "q2_market_summary.csv"
+    run_q2(refined_path, q2_path)
+    fig = plot_q2(pd.read_csv(q2_path))
+    fig.savefig(figures_dir / "q2_markets.png", dpi=200)
+    plt.close(fig)
+
+    comparisons, _, _ = run_q3(refined_path, mapping_path, out_dir)
+    run_q3_plots(out_dir, out_dir)
+    print("\n" + comparisons.round(3).to_string(index=False))
+    print(f"\nSaved: Q1-Q3 tables in {out_dir}, Q1/Q2 figures in {figures_dir}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -128,6 +190,17 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print("\n" + merge_checks.to_string(index=False))
         print(f"\nSaved: {out_dir / 'merged_monthly.csv'}")
+
+    # ---- Phases 4-5: diagnostics and analysis ----
+    if args.skip_analysis:
+        logger.info("Skipping diagnostics and Q1-Q3 (--skip-analysis)")
+    else:
+        try:
+            run_analysis(refined_path, out_dir, Path(args.figures_dir), args.mapping_file)
+        except (DataLoadError, SchemaError) as exc:
+            logger.error("Analysis failed: %s", exc)
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
 
     print(f"Log:   {args.log_file}")
     return 0

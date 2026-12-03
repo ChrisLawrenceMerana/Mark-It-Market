@@ -29,14 +29,19 @@ def write_year_files(folder: Path) -> None:
         )
 
 
-def run_args(tmp_path: Path, data_dir: Path, skip_merge: bool = True) -> list[str]:
+def run_args(tmp_path: Path, data_dir: Path, skip_merge: bool = True,
+             skip_analysis: bool = True) -> list[str]:
     """Command-line arguments that keep every output inside ``tmp_path``.
 
-    The CPI merge is skipped unless ``skip_merge`` is False.
+    The CPI merge and the diagnostics/Q1-Q3 stages are skipped unless
+    ``skip_merge`` / ``skip_analysis`` are False.
     """
     args = ["--data-dir", str(data_dir),
             "--out-dir", str(tmp_path / "out"),
+            "--figures-dir", str(tmp_path / "figures"),
             "--log-file", str(tmp_path / "logs" / "run.log")]
+    if skip_analysis:
+        args.append("--skip-analysis")
     if skip_merge:
         args.append("--skip-merge")
     return args
@@ -64,15 +69,20 @@ def test_parse_args_defaults():
     assert args.cpi_file == "data/raw/psa_cpi_ncr.xlsx"
     assert args.mapping_file == "data/mapping/commodity_to_cpi.csv"
     assert args.skip_merge is False
+    assert args.skip_analysis is False
+    assert args.figures_dir == "figures"
 
 
 def test_parse_args_overrides():
     args = run_pipeline.parse_args(
         ["--data-dir", "in", "--out-dir", "out", "--log-file", "x.log",
-         "--cpi-file", "c.xlsx", "--mapping-file", "m.csv", "--skip-merge"])
+         "--cpi-file", "c.xlsx", "--mapping-file", "m.csv", "--skip-merge", "--skip-analysis",
+         "--figures-dir", "figs"])
     assert (args.data_dir, args.out_dir, args.log_file) == ("in", "out", "x.log")
     assert (args.cpi_file, args.mapping_file) == ("c.xlsx", "m.csv")
     assert args.skip_merge is True
+    assert args.skip_analysis is True
+    assert args.figures_dir == "figs"
 
 
 # --- main: loading ---------------------------------------------------------
@@ -212,3 +222,43 @@ def test_script_exits_with_status_1_on_load_failure(tmp_path):
     )
     assert result.returncode == 1
     assert "ERROR" in result.stderr
+
+
+# --- analysis stages ---------------------------------------------------------
+
+def test_main_runs_analysis_after_the_data_stages(tmp_path, monkeypatch):
+    calls = {}
+
+    def fake_analysis(refined_path, out_dir, figures_dir, mapping_path):
+        calls.update(refined=refined_path, out=out_dir, figs=figures_dir, mapping=mapping_path)
+
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    monkeypatch.setattr(run_pipeline, "run_analysis", fake_analysis)
+    write_year_files(tmp_path)
+    argv = run_args(tmp_path, tmp_path, skip_analysis=False) + ["--mapping-file", "m.csv"]
+    assert run_pipeline.main(argv) == 0
+    assert calls["refined"] == tmp_path / "out" / "clean_markets_v2.csv"
+    assert calls["out"] == tmp_path / "out"
+    assert calls["figs"] == tmp_path / "figures"
+    assert calls["mapping"] == "m.csv"
+
+
+def test_main_skip_analysis_does_not_run_analysis(tmp_path, monkeypatch):
+    def boom(*args, **kwargs):
+        raise AssertionError("analysis should be skipped")
+
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    monkeypatch.setattr(run_pipeline, "run_analysis", boom)
+    write_year_files(tmp_path)
+    assert run_pipeline.main(run_args(tmp_path, tmp_path)) == 0
+
+
+def test_main_returns_1_when_analysis_fails(tmp_path, monkeypatch, capsys):
+    def boom(*args, **kwargs):
+        raise loading.DataLoadError("analysis boom")
+
+    monkeypatch.setattr(run_pipeline, "clean_markets", fake_clean)
+    monkeypatch.setattr(run_pipeline, "run_analysis", boom)
+    write_year_files(tmp_path)
+    assert run_pipeline.main(run_args(tmp_path, tmp_path, skip_analysis=False)) == 1
+    assert "analysis boom" in capsys.readouterr().err
