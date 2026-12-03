@@ -1,3 +1,18 @@
+"""Q2: which markets are cheapest and priciest?
+
+A *cell* is one (date, commodity_series) pair with at least ``min_markets``
+priced markets. Inside a cell every market's ``price_mid`` is divided by the cell
+median. Per market we report the mean ratio and the share of its cells in which
+it was cheapest / priciest. Ties are split equally (k tied markets get 1/k each).
+Each share is compared with the share expected by chance, the mean of 1/n over
+the cells the market appears in (n = markets in the cell).
+
+Three implementations give the same table: ``q2_numpy`` (the one used),
+``q2_loop`` (slow reference for the test) and ``q2_pandas`` (for the benchmark).
+
+Usage (from the project root):
+    python -m src.q2_prices
+"""
 from __future__ import annotations
 
 import argparse
@@ -198,4 +213,3 @@ if __name__ == "__main__":
     result = run_q2(a.input, a.output, a.min_markets, not a.keep_outliers)
     print(result.round(3).to_string(index=False))
     print(f"\nSaved: {a.output}")
-
