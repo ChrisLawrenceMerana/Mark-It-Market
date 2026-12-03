@@ -57,8 +57,8 @@ def plot_q1(table: pd.DataFrame):
         ax.spines[["top", "right"]].set_visible(False)
         ax.tick_params(labelsize=8)
     axes[0].set_ylim(-0.7, len(t) - 0.3)
-    fig.suptitle("Q1: which markets have the most volatile prices, 2022 to 2025?")
-    fig.text(0.01, 0.005, "Market (number of pairs). 11 fixed commodities.", fontsize=8, color=INK)
+    fig.suptitle("Q1: which markets have the most volatile prices, Sep 2021 to Dec 2025?")
+    fig.text(0.01, 0.005, "Market (number of pairs). 11 fixed commodities; suspect dates (data errors) excluded.", fontsize=8, color=INK)
     fig.tight_layout(rect=(0, 0.02, 1, 0.98))
     return fig
 

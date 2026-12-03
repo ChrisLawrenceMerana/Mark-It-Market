@@ -23,6 +23,7 @@ from statistics import median
 import numpy as np
 import pandas as pd
 
+from src.analysis_base import SUSPECT_DATES
 from src.loading import DataLoadError, SchemaError
 
 logger = logging.getLogger(__name__)
@@ -37,11 +38,14 @@ RESULT_COLUMNS = [
 ]
 
 
-def prepare(df: pd.DataFrame, exclude_outliers: bool = True) -> pd.DataFrame:
+def prepare(df: pd.DataFrame, exclude_outliers: bool = True,
+            exclude_suspect_dates: bool = False) -> pd.DataFrame:
     """Return the priced rows used by Q2, checking one row per market per cell.
 
     Rows without a ``price_mid`` are dropped. Rows with ``outlier_flag`` are
-    dropped by default (the same rule as ``src.merge.monthly_prices``).
+    dropped by default (the same rule as ``src.merge.monthly_prices``). With
+    ``exclude_suspect_dates`` the rows on ``SUSPECT_DATES`` (known data errors)
+    are dropped too; ``run_q2`` and Q3 turn this on.
     """
     missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
     if missing:
@@ -49,6 +53,8 @@ def prepare(df: pd.DataFrame, exclude_outliers: bool = True) -> pd.DataFrame:
     keep = df["price_mid"].notna()
     if exclude_outliers and "outlier_flag" in df.columns:
         keep &= ~df["outlier_flag"].astype("boolean").fillna(False).astype(bool)
+    if exclude_suspect_dates:
+        keep &= ~pd.to_datetime(df["date"]).isin(pd.to_datetime(list(SUSPECT_DATES)))
     out = df.loc[keep, REQUIRED_COLUMNS].reset_index(drop=True)
     # (low + high) / 2 can differ in the last bit for equal midpoints; round so ties stay ties.
     out["price_mid"] = out["price_mid"].astype(float).round(6)
@@ -190,7 +196,7 @@ def run_q2(input_path="data/clean_markets_v2.csv", output_path="data/q2_market_s
     if not input_path.exists():
         raise DataLoadError(f"Refined data not found: {input_path} (run run_pipeline.py first)")
     df = pd.read_csv(input_path, parse_dates=["date"], low_memory=False)
-    d = prepare(df, exclude_outliers)
+    d = prepare(df, exclude_outliers, exclude_suspect_dates=True)
     table = q2_numpy(d, min_markets)
     if table.empty:
         raise DataLoadError(f"No (date, commodity_series) cell has at least {min_markets} markets")

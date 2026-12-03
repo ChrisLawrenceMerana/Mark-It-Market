@@ -69,6 +69,14 @@ def test_prepare_drops_missing_and_outliers():
     assert len(prepare(df, exclude_outliers=False)) == 11
 
 
+def test_prepare_can_drop_suspect_dates():
+    from src.analysis_base import SUSPECT_DATES
+    df = one_cell([50.0] * 10)
+    df["date"] = pd.Timestamp(SUSPECT_DATES[0])
+    assert len(prepare(df)) == 10
+    assert prepare(df, exclude_suspect_dates=True).empty
+
+
 def test_prepare_rejects_duplicates_and_missing_columns():
     df = one_cell([50.0] * 10)
     with pytest.raises(SchemaError):

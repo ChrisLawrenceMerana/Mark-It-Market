@@ -1,7 +1,10 @@
 """Q3: do the Q1 and Q2 market rankings hold across years and commodity groups?
 
-Q1 (mean_abs_pct) and Q2 (mean_ratio) are repeated per year (2022-2025; 2021 is
-excluded as partial) and per analysis group, over the same years. Each slice is
+Q1 (mean_abs_pct) and Q2 (mean_ratio) are repeated per full calendar year
+(2022-2025; 2021 is not sliced because the data only begin in September 2021)
+and per analysis group. The "overall" ranking and the group slices cover the Q1
+window (September 2021 - December 2025). Suspect dates (data errors) are
+excluded throughout. Each slice is
 compared with the overall ranking and with every other slice of the same kind
 using Spearman's rank correlation on the markets both have (n).
 
@@ -21,14 +24,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.analysis_base import Q1_YEARS, apply_exclusions, load_refined, q1_pairs
+from src.analysis_base import (Q1_END, Q1_START, Q3_YEARS, apply_exclusions, load_refined,
+                               q1_pairs)
 from src.loading import DataLoadError, SchemaError
 from src.q1_volatility import MIN_PAIRS, volatility
 from src.q2_prices import CELL, MIN_MARKETS, prepare, q2_numpy
 
 logger = logging.getLogger(__name__)
 
-YEARS = tuple(range(Q1_YEARS[0], Q1_YEARS[1] + 1))
+YEARS = tuple(range(Q3_YEARS[0], Q3_YEARS[1] + 1))
 MIN_DAYS = 30           # a market needs this many priced days in a Q2 slice or cell
 # ASSUMPTION: a year or group holds far fewer pairs than the full period, so
 # Q1's 500-pair minimum is lowered for slices. Confirm with the team.
@@ -74,9 +78,10 @@ def market_days(d: pd.DataFrame, min_markets: int = MIN_MARKETS) -> pd.Series:
     return d[size >= min_markets].groupby("market")["date"].nunique()
 
 
-def q1_slice(data: pd.DataFrame, years=Q1_YEARS, min_pairs: int = MIN_SLICE_PAIRS) -> pd.Series:
-    """Q1 metric per market for already-excluded data."""
-    pairs = q1_pairs(data, years=years)
+def q1_slice(data: pd.DataFrame, start=Q1_START, end=Q1_END,
+             min_pairs: int = MIN_SLICE_PAIRS) -> pd.Series:
+    """Q1 metric per market for already-excluded data dated start..end."""
+    pairs = q1_pairs(data, start=start, end=end)
     if pairs.empty:
         return pd.Series(dtype=float)
     return volatility(pairs, min_pairs).set_index("market")[VALUE["Q1"]]
@@ -96,9 +101,9 @@ def slices(data: pd.DataFrame, min_pairs=MIN_SLICE_PAIRS, overall_pairs=MIN_PAIR
            min_days=MIN_DAYS, min_markets=MIN_MARKETS) -> dict:
     """{(question, dimension, slice): market -> value}. data needs analysis_group."""
     base = apply_exclusions(data, exclude_suspect_dates=True)
-    base = base[base["date"].dt.year.between(*Q1_YEARS)]
-    q2 = prepare(data)
-    q2 = q2[q2["date"].dt.year.between(*Q1_YEARS)]
+    base = base[base["date"].between(Q1_START, Q1_END)]
+    q2 = prepare(data, exclude_suspect_dates=True)
+    q2 = q2[q2["date"].between(Q1_START, Q1_END)]
     groups = data.dropna(subset=["analysis_group"]).set_index("commodity_series")["analysis_group"]
     groups = groups[~groups.index.duplicated()]
     q2_group = q2["commodity_series"].map(groups)
@@ -106,7 +111,7 @@ def slices(data: pd.DataFrame, min_pairs=MIN_SLICE_PAIRS, overall_pairs=MIN_PAIR
     out = {("Q1", "overall", "overall"): q1_slice(base, min_pairs=overall_pairs),
            ("Q2", "overall", "overall"): q2_slice(q2, min_days, min_markets)}
     for y in YEARS:
-        out["Q1", "year", str(y)] = q1_slice(base, (y, y), min_pairs)
+        out["Q1", "year", str(y)] = q1_slice(base, f"{y}-01-01", f"{y}-12-31", min_pairs)
         out["Q2", "year", str(y)] = q2_slice(q2[q2["date"].dt.year == y], min_days, min_markets)
     for g in sorted(groups.unique()):
         out["Q1", "group", g] = q1_slice(base[base["analysis_group"] == g], min_pairs=min_pairs)
@@ -132,8 +137,8 @@ def compare(results: dict) -> pd.DataFrame:
 def heatmap_table(data: pd.DataFrame, min_days: int = MIN_DAYS,
                   min_markets: int = MIN_MARKETS):
     """Market x group tables (mean price ratio, days). Ratios under min_days are NaN."""
-    d = prepare(data)
-    d = d[d["date"].dt.year.between(*Q1_YEARS)]
+    d = prepare(data, exclude_suspect_dates=True)
+    d = d[d["date"].between(Q1_START, Q1_END)]
     groups = data.dropna(subset=["analysis_group"]).set_index("commodity_series")["analysis_group"]
     groups = groups[~groups.index.duplicated()]
     ratios, days = {}, {}

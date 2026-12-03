@@ -36,11 +36,17 @@ def test_unsorted_input_and_price_falls():
     assert p["abs_pct"].tolist() == pytest.approx([10.0])
 
 
-def test_fixed_set_and_years():
+def test_fixed_set_and_window():
     assert len(set(FIXED_COMMODITIES)) == 11
-    d = pd.concat([rows(["2024-01-01", "2024-01-02"], [1.0, 2.0], series="Eggplant"),
-                   rows(["2021-12-31", "2022-01-01"], [1.0, 2.0])])
+    # a commodity outside the fixed set is ignored
+    d = rows(["2024-01-01", "2024-01-02"], [1.0, 2.0], series="Eggplant")
     assert q1_pairs(d).empty
+    # pairs need both dates inside the window: Sep 2021 .. Dec 2025
+    assert q1_pairs(rows(["2021-08-30", "2021-08-31"], [1.0, 2.0])).empty
+    assert q1_pairs(rows(["2021-08-31", "2021-09-01"], [1.0, 2.0])).empty
+    assert len(q1_pairs(rows(["2021-09-01", "2021-09-02"], [1.0, 2.0]))) == 1
+    assert len(q1_pairs(rows(["2025-12-30", "2025-12-31"], [1.0, 2.0]))) == 1
+    assert q1_pairs(rows(["2025-12-31", "2026-01-01"], [1.0, 2.0])).empty
 
 
 def test_excluded_row_is_not_paired_and_gap_applies_across_it():

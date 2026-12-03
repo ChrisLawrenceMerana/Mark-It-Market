@@ -30,14 +30,25 @@ def test_missing_column_raises():
         apply_exclusions(_frame().drop(columns="price_mid"))
 
 
-def test_suspect_dates_are_flagged_in_log(caplog):
-    with caplog.at_level("WARNING"):
+def test_suspect_date_exclusion_is_logged_as_data_error(caplog):
+    with caplog.at_level("INFO"):
         apply_exclusions(_frame(), exclude_suspect_dates=True)
-    assert "FLAG FOR INVESTIGATION" in caplog.text
+    assert "data errors" in caplog.text
+    assert "INVESTIGATION" not in caplog.text
 
 
 def test_suspect_date_report_lists_only_suspect_rows():
     from src.analysis_base import suspect_date_report
     rep = suspect_date_report(_frame())
     assert len(rep) == 1 and rep.loc[0, "rows"] == 1
-    assert rep.loc[0, "status"].startswith("excluded")
+    assert rep.loc[0, "status"] == "excluded - data error"
+
+
+def test_check_fixed_commodities_reports_missing_years():
+    from src.analysis_base import check_fixed_commodities
+    d = pd.DataFrame({
+        "date": pd.to_datetime(["2021-09-01", "2022-03-01", "2021-09-01"]),
+        "commodity_series": ["Tomato", "Tomato", "Tilapia"],
+    })
+    out = check_fixed_commodities(d, ("Tomato", "Tilapia"), "2021-09-01", "2022-12-31")
+    assert out.to_dict("records") == [{"commodity_series": "Tilapia", "year": 2022}]

@@ -1,4 +1,4 @@
-"""Q1: which NCR markets have the most volatile prices (2022-2025)?
+"""Q1: which NCR markets have the most volatile prices (September 2021 - December 2025)?
 
 Per market, over the pairs from ``src.analysis_base.q1_pairs``:
     mean_abs_pct    mean absolute % change in the midpoint (the main metric)
@@ -20,8 +20,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.analysis_base import (MAX_GAP_DAYS, apply_exclusions, load_refined, q1_pairs,
-                               suspect_date_report)
+from src.analysis_base import (MAX_GAP_DAYS, apply_exclusions, check_fixed_commodities,
+                               load_refined, q1_pairs, suspect_date_report)
 from src.loading import DataLoadError
 
 logger = logging.getLogger(__name__)
@@ -83,6 +83,10 @@ def run_q1(input_path="data/clean_markets_v2.csv", out_dir="data", min_pairs: in
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     suspect_date_report(refined).to_csv(out / "suspect_dates_review.csv", index=False)
+    gaps_in_set = check_fixed_commodities(data)
+    if not gaps_in_set.empty:
+        logger.warning("Fixed commodity set is not priced in every year of the Q1 window: %s",
+                       gaps_in_set.to_dict("records"))
     pairs = q1_pairs(data)
     table = volatility(pairs, min_pairs)
     if table.empty:
@@ -103,8 +107,6 @@ if __name__ == "__main__":
     ap.add_argument("--input", default="data/clean_markets_v2.csv")
     ap.add_argument("--out-dir", default="data")
     ap.add_argument("--min-pairs", type=int, default=MIN_PAIRS)
-    ap.add_argument("--exclude-suspect-dates", action="store_true",
-                    help="drop dates with suspect prices")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     t, agr, g = run_q1(a.input, a.out_dir, a.min_pairs)
