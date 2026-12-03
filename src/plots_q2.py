@@ -1,3 +1,8 @@
+"""Q2 figure: mean price ratio, and cheapest/priciest share against chance, per market.
+
+Usage (from the project root, after python -m src.q2_prices):
+    python -m src.plots_q2
+"""
 from __future__ import annotations
 
 import argparse
