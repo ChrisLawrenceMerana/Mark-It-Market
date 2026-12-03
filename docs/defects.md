@@ -1,20 +1,3 @@
-﻿# Reproduction Guide
-
-Follow these steps from the repository root (`Mark-It-Market/`) to reproduce all cleaned datasets, diagnostic tables, analytical outputs, and figures from scratch.
-
-## 1. Environment Setup
-
-* **Python:** `3.11+` (tested on Python `3.14.6` on Windows)
-* **Dependencies:** Listed in `requirements.txt` (`pandas`, `numpy`, `openpyxl`, `scipy`, `matplotlib`, `pytest`)
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python run_pipeline.py
-New-Item -ItemType Directory -Path docs -Force | Out-Null
-
-@'
 # Documented Raw Data Defects (2021–2025)
 
 This log records structural, lexical, and statistical anomalies identified in the Department of Agriculture (DA) Bantay Presyo NCR daily market price CSVs (`2021`–`2025`, `383,838` loaded rows) and how each defect is handled in the pipeline.
@@ -70,7 +53,8 @@ This log records structural, lexical, and statistical anomalies identified in th
 * **Resolution:** `egg_unit` blanks `price_low` and `price_high` to `NaN` on those `48` rows without dropping the row record.
 
 ### 9. Extreme Cross-Market Outliers & Suspect Dates (`src/refine.py`, `src/analysis_base.py`)
-* **Symptom:** `4` rows exceed `3.0x` (or fall below `1/3x`) the same-day, same-commodity cross-market median (`1` in 2022, `2` in 2024, `1` in 2025). Specific scrape dates (`SUSPECT_DATES`, totaling `1,779` rows across 2022, 2024, and 2025) exhibit abnormal cross-market jumps and are excluded from volatility calculations in Q1/Q3.
+* **Symptom:** `4` rows exceed `3.0x` (or fall below `1/3x`) the same-day, same-commodity cross-market median (`1` in 2022, `2` in 2024, `1` in 2025). Specific scrape dates (`SUSPECT_DATES`, totaling `1,779` rows across 2022, 2024, and 2025) exhibit abnormal cross-market jumps and are listed in `SUSPECT_DATES`.
+* **Status: OPEN – flagged for investigation.** Q1 and Q3 exclude these dates (`apply_exclusions(..., exclude_suspect_dates=True)`); each run logs a `FLAG FOR INVESTIGATION` warning and `run_q1` writes `data/suspect_dates_review.csv`. The root cause (suspected PDF column misalignment) is not yet confirmed; check the source PDFs for these dates and either repair or confirm the exclusion.
 * **Resolution:** `outliers` records `outlier_flag = True` without deleting prices by default (`recode_outliers=False`).
 
 ### 10. Yearly Missingness and Short-History Markets (`src/diagnostics.py`)

@@ -11,7 +11,7 @@ pip install -r requirements.txt
 `powershell
 python run_pipeline.py
 `
-Expected outputs in data/:
+Expected outputs in data/ (requires the raw files listed in the README):
 - clean_markets.csv: 380,431 rows (47 markets)
 - clean_markets_v2.csv: 380,403 rows (314,274 priced, 66,129 missing price_mid)
 - merged_monthly.csv: 17,143 rows (0 unmapped, 0 missing CPI months, 9 CPI codes across 52 months)

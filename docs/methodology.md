@@ -1,4 +1,4 @@
-﻿# Methodology and Analytical Design
+# Methodology and Analytical Design
 
 ## 1. Pipeline Architecture
 
@@ -11,7 +11,7 @@ The Mark-It-Market pipeline transforms raw daily Bantay Presyo NCR market tables
 
 ## 2. Analytical Research Questions
 
-* **Q1 — Cross-Market Price Volatility (`src/q1_volatility.py`, `src/plots_q1.py`)**: Measures within-market price dispersion and day-to-day log-return volatility across NCR wet markets after excluding `SUSPECT_DATES` and short-history markets (`< 100` priced days).
+* **Q1 — Cross-Market Price Volatility (`src/q1_volatility.py`, `src/plots_q1.py`)**: Measures within-market price dispersion and day-to-day log-return volatility across NCR wet markets after excluding `SUSPECT_DATES` (flagged for investigation; see `data/suspect_dates_review.csv`) and short-history markets (`< 100` priced days).
 * **Q2 — Spatial Price Levels & CPI Co-Movement (`src/q2_prices.py`, `src/plots_q2.py`)**: Compares market-level price premiums/discounts relative to the NCR median and benchmarks monthly commodity price movements against official PSA NCR CPI sub-indices.
 * **Q3 — Temporal & Cross-Category Robustness (`src/q3_robustness.py`, `src/plots_q3.py`)**: Evaluates year-over-year Spearman rank stability (`2022`–`2025`) of market price rankings (`0.55`–`0.86`, `n = 23–29`) and volatility rankings (`-0.04` to `0.58`, `n = 23–30`) across consolidated food groups (including merged `Livestock & Poultry`).
 
