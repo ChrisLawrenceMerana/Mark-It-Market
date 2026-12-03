@@ -185,3 +185,17 @@ def run_q2(input_path="data/clean_markets_v2.csv", output_path="data/q2_market_s
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(output_path, index=False)
     return table
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Q2: cheapest and priciest markets")
+    ap.add_argument("--input", default="data/clean_markets_v2.csv")
+    ap.add_argument("--output", default="data/q2_market_summary.csv")
+    ap.add_argument("--min-markets", type=int, default=MIN_MARKETS)
+    ap.add_argument("--keep-outliers", action="store_true", help="include outlier_flag rows")
+    a = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    result = run_q2(a.input, a.output, a.min_markets, not a.keep_outliers)
+    print(result.round(3).to_string(index=False))
+    print(f"\nSaved: {a.output}")
+
