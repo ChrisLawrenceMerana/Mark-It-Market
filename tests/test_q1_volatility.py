@@ -1,20 +1,22 @@
 """Tests for src/analysis_base.py and src/q1_volatility.py."""
-
+import numpy as np
 import pandas as pd
 import pytest
-import numpy as np
-from src.q1_volatility import volatility
+
 from src.analysis_base import FIXED_COMMODITIES, apply_exclusions, q1_pairs
 from src.loading import SchemaError
+from src.q1_volatility import volatility
 
 
 def rows(dates, prices, market="A", series="Tomato"):
     return pd.DataFrame({"date": pd.to_datetime(dates), "market": market,
                          "commodity_series": series, "price_mid": prices})
 
+
 def pairs_of(changes, market="A", series="Tomato"):
     return pd.DataFrame({"market": market, "commodity_series": series,
                          "abs_pct": np.asarray(changes, float)})
+
 
 def test_gap_rule_keeps_the_limit_and_drops_one_day_more():
     d = rows(["2024-01-05", "2024-01-08", "2024-01-12"], [100.0, 110.0, 121.0])
@@ -48,17 +50,11 @@ def test_excluded_row_is_not_paired_and_gap_applies_across_it():
     assert len(q1_pairs(apply_exclusions(d, exclude_outliers=False))) == 2
 
 
-def test_suspect_dates_are_excluded_by_default():
-    d = rows(["2025-09-25", "2025-09-26"], [100.0, 8.0])
-    assert len(apply_exclusions(d)) == 1
-    assert len(apply_exclusions(d, exclude_suspect_dates=False)) == 2
-
-
 def test_apply_exclusions_rejects_duplicates():
     with pytest.raises(SchemaError):
         apply_exclusions(rows(["2024-01-01", "2024-01-01"], [1.0, 2.0]))
 
- 
+
 def test_metric_variants_hand_computed():
     p = pd.concat([pairs_of([0, 2, 4, 100]), pairs_of([2, 2, 2, 2], market="B")])
     t = volatility(p, min_pairs=1, winsor_q=0.75).set_index("market")

@@ -75,11 +75,9 @@ def gap_sensitivity(data: pd.DataFrame, gaps=(1, 3, 7), min_pairs: int = MIN_PAI
     return pd.DataFrame(rows)
 
 
-def run_q1(input_path="data/clean_markets_v2.csv", out_dir="data", min_pairs: int = MIN_PAIRS,
-           keep_suspect_dates: bool = False):
+def run_q1(input_path="data/clean_markets_v2.csv", out_dir="data", min_pairs: int = MIN_PAIRS):
     """Compute the Q1 table and sensitivity checks and save them."""
-    data = apply_exclusions(load_refined(input_path),
-                            exclude_suspect_dates=not keep_suspect_dates)
+    data = apply_exclusions(load_refined(input_path))
     pairs = q1_pairs(data)
     table = volatility(pairs, min_pairs)
     if table.empty:
@@ -100,11 +98,11 @@ if __name__ == "__main__":
     ap.add_argument("--input", default="data/clean_markets_v2.csv")
     ap.add_argument("--out-dir", default="data")
     ap.add_argument("--min-pairs", type=int, default=MIN_PAIRS)
-    ap.add_argument("--keep-suspect-dates", action="store_true",
-                    help="include dates with prices under the wrong commodity")
+    ap.add_argument("--exclude-suspect-dates", action="store_true",
+                    help="drop dates with suspect prices")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    t, agr, g = run_q1(a.input, a.out_dir, a.min_pairs, a.keep_suspect_dates)
+    t, agr, g = run_q1(a.input, a.out_dir, a.min_pairs)
     print(t.round(3).to_string(index=False))
     print("\nRank agreement (Spearman)\n" + agr.round(3).to_string())
     print("\nGap limit sensitivity\n" + g.round(3).to_string(index=False))
