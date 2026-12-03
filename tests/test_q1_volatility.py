@@ -1,4 +1,3 @@
-python
 """Tests for src/analysis_base.py."""
 import pandas as pd
 import pytest
