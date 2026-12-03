@@ -68,3 +68,21 @@ def apply_exclusions(df: pd.DataFrame, exclude_outliers: bool = True,
     if (out["price_mid"] <= 0).any():
         raise SchemaError("Input has non-positive price_mid values")
     return out.reset_index(drop=True)
+
+def q1_pairs(df: pd.DataFrame, commodities=FIXED_COMMODITIES, years=Q1_YEARS,
+             max_gap_days: int = MAX_GAP_DAYS) -> pd.DataFrame:
+    """Day-to-day pairs from data that has been through :func:`apply_exclusions`.
+
+    Returns one row per pair with prev_date, date, gap_days, prev_mid,
+    price_mid and abs_pct (absolute % change in the midpoint).
+    """
+    keep = df["commodity_series"].isin(commodities) & df["date"].dt.year.between(*years)
+    d = df.loc[keep, REQUIRED_COLUMNS].sort_values(SERIES_KEY + ["date"])
+    g = d.groupby(SERIES_KEY, sort=False)
+    d = d.assign(prev_date=g["date"].shift(), prev_mid=g["price_mid"].shift())
+    d["gap_days"] = (d["date"] - d["prev_date"]).dt.days
+    d = d[d["gap_days"] <= max_gap_days].copy()
+    d["gap_days"] = d["gap_days"].astype(int)
+    d["abs_pct"] = (d["price_mid"] / d["prev_mid"] - 1).abs() * 100
+    cols = SERIES_KEY + ["prev_date", "date", "gap_days", "prev_mid", "price_mid", "abs_pct"]
+    return d[cols].reset_index(drop=True)
