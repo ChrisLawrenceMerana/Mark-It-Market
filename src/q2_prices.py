@@ -46,3 +46,57 @@ def prepare(df: pd.DataFrame, exclude_outliers: bool = True) -> pd.DataFrame:
     return out
 
 
+def encode(d: pd.DataFrame):
+    """Turn a prepared frame into integer cell codes, market codes and prices."""
+    cell = d.groupby(CELL, sort=False).ngroup().to_numpy(dtype=np.int64)
+    market, names = pd.factorize(d["market"], sort=True)
+    return cell, market.astype(np.int64), d["price_mid"].to_numpy(dtype=np.float64), np.asarray(names)
+
+
+def q2_kernel(cell, market, price, n_markets: int, min_markets: int = MIN_MARKETS):
+    """Vectorised NumPy core of Q2.
+
+    Args:
+        cell: Integer cell code per row, covering 0..n_cells-1 with no gaps.
+        market: Integer market code per row, in 0..n_markets-1.
+        price: Positive, finite price per row.
+        n_markets: Number of distinct markets.
+        min_markets: Smallest cell size that is kept.
+
+    Returns:
+        Array of shape (n_markets, 5): n_cells, mean ratio, cheapest share,
+        priciest share, expected share. Markets with no eligible cell have
+        n_cells = 0 and NaN elsewhere.
+    """
+    out = np.full((n_markets, 5), np.nan)
+    out[:, 0] = 0
+    if price.size == 0:
+        return out
+
+    # Sort by cell, then price: each cell becomes a contiguous ascending block.
+    order = np.lexsort((price, cell))
+    cell, market, price = cell[order], market[order], price[order]
+    size = np.bincount(cell)
+    start = np.cumsum(size) - size
+    low_mid = start + (size - 1) // 2
+    high_mid = start + size // 2
+    med = (price[low_mid] + price[high_mid]) / 2
+
+    keep = size[cell] >= min_markets
+    ratio = price / med[cell]
+    is_min = price == price[start][cell]
+    is_max = price == price[start + size - 1][cell]
+    n_min = np.bincount(cell, weights=is_min)
+    n_max = np.bincount(cell, weights=is_max)
+
+    c, m = cell[keep], market[keep]
+    count = np.bincount(m, minlength=n_markets)
+    totals = [
+        np.bincount(m, weights=w, minlength=n_markets)
+        for w in (ratio[keep], is_min[keep] / n_min[c], is_max[keep] / n_max[c], 1 / size[c])
+    ]
+    seen = count > 0
+    out[:, 0] = count
+    for k, total in enumerate(totals, start=1):
+        out[seen, k] = total[seen] / count[seen]
+    return out
