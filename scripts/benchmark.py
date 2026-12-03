@@ -1,3 +1,14 @@
+"""Benchmark Q2: loop vs pandas vs NumPy.
+
+All three start from the same prepared frame (file reading and filtering are not
+timed) and return the same table, which is checked before timing. The NumPy
+timing includes turning the frame into integer codes; the kernel-only row shows
+the array maths without that step.
+
+Usage (from the project root):
+    python scripts/benchmark.py
+    python scripts/benchmark.py --synthetic     # no real data needed
+"""
 from __future__ import annotations
 
 import argparse
