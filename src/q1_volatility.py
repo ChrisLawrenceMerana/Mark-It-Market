@@ -73,3 +73,38 @@ def gap_sensitivity(data: pd.DataFrame, gaps=(1, 3, 7), min_pairs: int = MIN_PAI
         rows.append({"max_gap_days": gap, "markets_compared": len(both),
                      "spearman_vs_default": ranks.iloc[:, 0].corr(ranks.iloc[:, 1])})
     return pd.DataFrame(rows)
+
+
+def run_q1(input_path="data/clean_markets_v2.csv", out_dir="data", min_pairs: int = MIN_PAIRS,
+           keep_suspect_dates: bool = False):
+    """Compute the Q1 table and sensitivity checks and save them."""
+    data = apply_exclusions(load_refined(input_path),
+                            exclude_suspect_dates=not keep_suspect_dates)
+    pairs = q1_pairs(data)
+    table = volatility(pairs, min_pairs)
+    if table.empty:
+        raise DataLoadError(f"No market has at least {min_pairs} pairs")
+    agreement, gaps = rank_agreement(table), gap_sensitivity(data, min_pairs=min_pairs)
+    logger.info("Q1: %d pairs, %d of %d markets have >= %d",
+                len(pairs), len(table), pairs["market"].nunique(), min_pairs)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out / "q1_volatility.csv", index=False)
+    agreement.to_csv(out / "q1_rank_agreement.csv")
+    gaps.to_csv(out / "q1_gap_sensitivity.csv", index=False)
+    return table, agreement, gaps
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Q1: market price volatility")
+    ap.add_argument("--input", default="data/clean_markets_v2.csv")
+    ap.add_argument("--out-dir", default="data")
+    ap.add_argument("--min-pairs", type=int, default=MIN_PAIRS)
+    ap.add_argument("--keep-suspect-dates", action="store_true",
+                    help="include dates with prices under the wrong commodity")
+    a = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    t, agr, g = run_q1(a.input, a.out_dir, a.min_pairs, a.keep_suspect_dates)
+    print(t.round(3).to_string(index=False))
+    print("\nRank agreement (Spearman)\n" + agr.round(3).to_string())
+    print("\nGap limit sensitivity\n" + g.round(3).to_string(index=False))
