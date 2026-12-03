@@ -100,3 +100,47 @@ def q2_kernel(cell, market, price, n_markets: int, min_markets: int = MIN_MARKET
     for k, total in enumerate(totals, start=1):
         out[seen, k] = total[seen] / count[seen]
     return out
+
+
+def _table(names, stats) -> pd.DataFrame:
+    """Build the sorted result table from a (n_markets, 5) array."""
+    t = pd.DataFrame(stats, columns=RESULT_COLUMNS[1:6])
+    t.insert(0, "market", names)
+    t = t[t["n_cells"] > 0].copy()
+    t["n_cells"] = t["n_cells"].astype(int)
+    t["cheapest_vs_expected"] = t["cheapest_share"] / t["expected_share"]
+    t["priciest_vs_expected"] = t["priciest_share"] / t["expected_share"]
+    return t.sort_values(["mean_ratio", "market"]).reset_index(drop=True)[RESULT_COLUMNS]
+
+
+def q2_numpy(d: pd.DataFrame, min_markets: int = MIN_MARKETS) -> pd.DataFrame:
+    """Q2 table using the NumPy kernel. ``d`` must come from :func:`prepare`."""
+    cell, market, price, names = encode(d)
+    return _table(names, q2_kernel(cell, market, price, len(names), min_markets))
+
+
+def q2_loop(d: pd.DataFrame, min_markets: int = MIN_MARKETS) -> pd.DataFrame:
+    """Slow, plain-Python reference. Deliberately shares no maths with NumPy."""
+    cells: dict = {}
+    for date, series, market, price in zip(*(d[c].tolist() for c in REQUIRED_COLUMNS)):
+        cells.setdefault((date, series), []).append((market, price))
+
+    acc: dict = {}
+    for rows in cells.values():
+        n = len(rows)
+        if n < min_markets:
+            continue
+        prices = [p for _, p in rows]
+        med, lo, hi = median(prices), min(prices), max(prices)
+        n_lo, n_hi = prices.count(lo), prices.count(hi)
+        for market, p in rows:
+            a = acc.setdefault(market, [0, 0.0, 0.0, 0.0, 0.0])
+            a[0] += 1
+            a[1] += p / med
+            a[2] += 1 / n_lo if p == lo else 0.0
+            a[3] += 1 / n_hi if p == hi else 0.0
+            a[4] += 1 / n
+
+    names = sorted(acc)
+    stats = [[acc[m][0]] + [v / acc[m][0] for v in acc[m][1:]] for m in names]
+    return _table(names, np.array(stats, dtype=float).reshape(len(names), 5))
