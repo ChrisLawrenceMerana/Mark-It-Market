@@ -144,3 +144,44 @@ def q2_loop(d: pd.DataFrame, min_markets: int = MIN_MARKETS) -> pd.DataFrame:
     names = sorted(acc)
     stats = [[acc[m][0]] + [v / acc[m][0] for v in acc[m][1:]] for m in names]
     return _table(names, np.array(stats, dtype=float).reshape(len(names), 5))
+
+
+def q2_pandas(d: pd.DataFrame, min_markets: int = MIN_MARKETS) -> pd.DataFrame:
+    """Idiomatic pandas version (built-in group transforms, no Python lambdas)."""
+    n = d.groupby(CELL)["price_mid"].transform("size")
+    d = d.assign(n=n)[n >= min_markets]
+    if d.empty:
+        return _table(np.array([], dtype=object), np.empty((0, 5)))
+    g = d.groupby(CELL)["price_mid"]
+    d = d.assign(
+        ratio=d["price_mid"] / g.transform("median"),
+        is_min=d["price_mid"] == g.transform("min"),
+        is_max=d["price_mid"] == g.transform("max"),
+    )
+    ties = d.groupby(CELL)[["is_min", "is_max"]].transform("sum")
+    d = d.assign(cheap=d["is_min"] / ties["is_min"], pricey=d["is_max"] / ties["is_max"],
+                 expected=1 / d["n"])
+    t = d.groupby("market").agg(
+        n_cells=("ratio", "size"), mean_ratio=("ratio", "mean"),
+        cheapest_share=("cheap", "mean"), priciest_share=("pricey", "mean"),
+        expected_share=("expected", "mean"))
+    return _table(t.index.to_numpy(), t.to_numpy(dtype=float))
+
+
+def run_q2(input_path="data/clean_markets_v2.csv", output_path="data/q2_market_summary.csv",
+           min_markets: int = MIN_MARKETS, exclude_outliers: bool = True) -> pd.DataFrame:
+    """Read the refined data, compute the Q2 table and save it."""
+    input_path = Path(input_path)
+    if not input_path.exists():
+        raise DataLoadError(f"Refined data not found: {input_path} (run run_pipeline.py first)")
+    df = pd.read_csv(input_path, parse_dates=["date"], low_memory=False)
+    d = prepare(df, exclude_outliers)
+    table = q2_numpy(d, min_markets)
+    if table.empty:
+        raise DataLoadError(f"No (date, commodity_series) cell has at least {min_markets} markets")
+    size = d.groupby(CELL).size()
+    logger.info("Q2: %d of %d cells have >= %d markets; %d markets",
+                int((size >= min_markets).sum()), len(size), min_markets, len(table))
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(output_path, index=False)
+    return table
