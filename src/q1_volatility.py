@@ -52,3 +52,24 @@ def volatility(pairs: pd.DataFrame, min_pairs: int = MIN_PAIRS,
     for m in METRICS:
         t[f"rank_{m}"] = t[m].rank(ascending=False, method="min").astype(int)
     return t.sort_values(["mean_abs_pct", "market"], ascending=[False, True]).reset_index(drop=True)
+
+
+def rank_agreement(table: pd.DataFrame) -> pd.DataFrame:
+    """Spearman correlation between the metric variants (Pearson on ranks)."""
+    return table[METRICS].rank().corr()
+
+
+def gap_sensitivity(data: pd.DataFrame, gaps=(1, 3, 7), min_pairs: int = MIN_PAIRS) -> pd.DataFrame:
+    """Rank correlation of mean_abs_pct under other gap limits against the default."""
+    def means(gap):
+        return volatility(q1_pairs(data, max_gap_days=gap), min_pairs).set_index("market")["mean_abs_pct"]
+
+    base = means(MAX_GAP_DAYS)
+    rows = []
+    for gap in gaps:
+        other = means(gap)
+        both = pd.concat([base, other], axis=1, join="inner")
+        ranks = both.rank()
+        rows.append({"max_gap_days": gap, "markets_compared": len(both),
+                     "spearman_vs_default": ranks.iloc[:, 0].corr(ranks.iloc[:, 1])})
+    return pd.DataFrame(rows)
