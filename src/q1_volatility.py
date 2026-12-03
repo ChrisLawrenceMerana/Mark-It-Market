@@ -20,7 +20,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.analysis_base import MAX_GAP_DAYS, apply_exclusions, load_refined, q1_pairs
+from src.analysis_base import (MAX_GAP_DAYS, apply_exclusions, load_refined, q1_pairs,
+                               suspect_date_report)
 from src.loading import DataLoadError
 
 logger = logging.getLogger(__name__)
@@ -77,7 +78,11 @@ def gap_sensitivity(data: pd.DataFrame, gaps=(1, 3, 7), min_pairs: int = MIN_PAI
 
 def run_q1(input_path="data/clean_markets_v2.csv", out_dir="data", min_pairs: int = MIN_PAIRS):
     """Compute the Q1 table and sensitivity checks and save them."""
-    data = apply_exclusions(load_refined(input_path))
+    refined = load_refined(input_path)
+    data = apply_exclusions(refined, exclude_suspect_dates=True)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    suspect_date_report(refined).to_csv(out / "suspect_dates_review.csv", index=False)
     pairs = q1_pairs(data)
     table = volatility(pairs, min_pairs)
     if table.empty:

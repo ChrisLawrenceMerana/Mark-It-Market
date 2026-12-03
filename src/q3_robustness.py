@@ -95,7 +95,7 @@ def q2_slice(d: pd.DataFrame, min_days: int = MIN_DAYS,
 def slices(data: pd.DataFrame, min_pairs=MIN_SLICE_PAIRS, overall_pairs=MIN_PAIRS,
            min_days=MIN_DAYS, min_markets=MIN_MARKETS) -> dict:
     """{(question, dimension, slice): market -> value}. data needs analysis_group."""
-    base = apply_exclusions(data)
+    base = apply_exclusions(data, exclude_suspect_dates=True)
     base = base[base["date"].dt.year.between(*Q1_YEARS)]
     q2 = prepare(data)
     q2 = q2[q2["date"].dt.year.between(*Q1_YEARS)]
