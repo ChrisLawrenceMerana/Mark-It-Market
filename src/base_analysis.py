@@ -32,6 +32,11 @@ FIXED_COMMODITIES = (
 Q1_YEARS = (2022, 2025)  # inclusive
 MAX_GAP_DAYS = 3         # bridges a weekend (Friday to Monday)
 
+# Dates where prices appear under the wrong commodity (e.g. egg prices under Ampalaya). 
+SUSPECT_DATES = ("2022-11-28", "2022-12-28", "2022-12-29", "2022-12-30",
+                 "2024-09-03", "2025-09-26", "2025-11-04")
+
+
 def load_refined(path="data/clean_markets_v2.csv") -> pd.DataFrame:
     """Read the refined data written by ``src.refine``."""
     path = Path(path)
@@ -42,3 +47,24 @@ def load_refined(path="data/clean_markets_v2.csv") -> pd.DataFrame:
     if missing:
         raise SchemaError(f"Refined data is missing column(s): {missing}")
     return df
+
+def apply_exclusions(df: pd.DataFrame, exclude_outliers: bool = True,
+                     exclude_suspect_dates: bool = True) -> pd.DataFrame:
+    """Keep priced rows; drop ``outlier_flag`` rows and, by default, ``SUSPECT_DATES``."""
+    missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
+    if missing:
+        raise SchemaError(f"Input is missing column(s): {missing}")
+    keep = df["price_mid"].notna()
+    if exclude_outliers and "outlier_flag" in df.columns:
+        keep &= ~df["outlier_flag"].astype("boolean").fillna(False).astype(bool)
+    if exclude_suspect_dates:
+        keep &= ~df["date"].isin(pd.to_datetime(list(SUSPECT_DATES)))
+    out = df.loc[keep].copy()
+    out["price_mid"] = out["price_mid"].astype(float).round(6)  # equal midpoints stay equal
+    if out[["date"] + SERIES_KEY].isna().any().any():
+        raise SchemaError("Input has missing date, market or commodity_series")
+    if out.duplicated(["date"] + SERIES_KEY).any():
+        raise SchemaError("More than one row per (date, market, commodity_series)")
+    if (out["price_mid"] <= 0).any():
+        raise SchemaError("Input has non-positive price_mid values")
+    return out.reset_index(drop=True)
