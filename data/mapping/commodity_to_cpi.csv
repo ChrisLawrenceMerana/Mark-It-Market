@@ -3,12 +3,12 @@ Well-milled Rice (Local),01.1.1.12,Rice,Staples,high,CPI has an exact Rice item
 Corn (White),01.1.1.16,Corn,Staples,high,CPI has an exact Corn item; white and yellow share it
 Corn (Yellow),01.1.1.16,Corn,Staples,high,CPI has an exact Corn item; white and yellow share it
 Sugar (Washed),01.1.8.1,Cane and beet sugar (ND),Staples,high,Washed sugar is cane sugar
-Fresh Pork Kasim/Pigue,01.1.2.2,"Meat, fresh, chilled or frozen (ND)",Meat & poultry,high,Fresh pork cut
-Fresh Pork Liempo,01.1.2.2,"Meat, fresh, chilled or frozen (ND)",Meat & poultry,high,Fresh pork cut
-Frozen Pork Kasim/Pigue,01.1.2.2,"Meat, fresh, chilled or frozen (ND)",Meat & poultry,high,CPI item covers frozen meat
-Frozen Pork Liempo,01.1.2.2,"Meat, fresh, chilled or frozen (ND)",Meat & poultry,high,CPI item covers frozen meat
-Fresh Whole Chicken,01.1.2.2,"Meat, fresh, chilled or frozen (ND)",Meat & poultry,medium,"Poultry is inside this CPI meat item; CPI also includes pork and beef, so it is broader than chicken"
-Egg (Medium),01.1.4.8,Eggs (ND),Eggs,high,CPI has an exact Eggs item
+Fresh Pork Kasim/Pigue,01.1.2.2,"Meat, fresh, chilled or frozen (ND)",Livestock & Poultry,high,Fresh pork cut
+Fresh Pork Liempo,01.1.2.2,"Meat, fresh, chilled or frozen (ND)",Livestock & Poultry,high,Fresh pork cut
+Frozen Pork Kasim/Pigue,01.1.2.2,"Meat, fresh, chilled or frozen (ND)",Livestock & Poultry,high,CPI item covers frozen meat
+Frozen Pork Liempo,01.1.2.2,"Meat, fresh, chilled or frozen (ND)",Livestock & Poultry,high,CPI item covers frozen meat
+Fresh Whole Chicken,01.1.2.2,"Meat, fresh, chilled or frozen (ND)",Livestock & Poultry,medium,"Poultry is inside this CPI meat item; CPI also includes pork and beef, so it is broader than chicken"
+Egg (Medium),01.1.4.8,Eggs (ND),Livestock & Poultry,high,CPI has an exact Eggs item
 Galunggong,01.1.3.1,"Fish, live, fresh, chilled or frozen (ND)",Fish,high,Fresh or frozen fish
 Galunggong (Local),01.1.3.1,"Fish, live, fresh, chilled or frozen (ND)",Fish,high,Fresh or frozen fish
 Tilapia,01.1.3.1,"Fish, live, fresh, chilled or frozen (ND)",Fish,high,Fresh or frozen fish
