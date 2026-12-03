@@ -9,3 +9,4 @@ data/raw/
 data/*.csv
 data/*.png
 !data/mapping/*.csv
+figures/
