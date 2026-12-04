@@ -1,4 +1,4 @@
-﻿﻿"""Tests for src/diagnostics.py."""
+﻿"""Tests for src/diagnostics.py."""
 
 from __future__ import annotations
 
