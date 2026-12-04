@@ -20,6 +20,9 @@ from src.loading import DataLoadError
 BLUE, ORANGE, INK, GRID = "#2a78d6", "#eb6834", "#333333", "#dddddd"
 
 
+Q2_NOTE = "Sep 2021 to Dec 2025; outlier rows and the 7 data-error dates excluded."
+
+
 def plot_q2(table: pd.DataFrame, min_cells: int = 100, note: str = ""):
     """Return the figure. Markets with fewer than ``min_cells`` cells are left out."""
     t = table[table["n_cells"] >= min_cells].sort_values("mean_ratio", ascending=False)
@@ -56,9 +59,12 @@ def plot_q2(table: pd.DataFrame, min_cells: int = 100, note: str = ""):
         ax.tick_params(labelsize=8)
     axes[0].set_ylim(-0.7, len(t) - 0.3)
     hidden = len(table) - len(t)
-    fig.suptitle("Q2: which markets are cheapest and priciest?" + (f"  {note}" if note else ""))
-    fig.text(0.01, 0.005, f"Market (number of cells). {hidden} market(s) with fewer than "
-             f"{min_cells} cells not shown.", fontsize=8, color=INK)
+    fig.suptitle("Q2: which markets are cheapest and priciest?")
+    footnote = (f"Market (number of cells). {hidden} market(s) with fewer than "
+                f"{min_cells} cells not shown.")
+    if note:
+        footnote += f"  {note}"
+    fig.text(0.01, 0.005, footnote, fontsize=8, color=INK)
     fig.tight_layout(rect=(0, 0.02, 1, 0.98))
     return fig
 
@@ -71,7 +77,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if not Path(a.input).exists():
         raise SystemExit(f"{a.input} not found (run python -m src.q2_prices first)")
-    figure = plot_q2(pd.read_csv(a.input), a.min_cells)
+    figure = plot_q2(pd.read_csv(a.input), a.min_cells, note=Q2_NOTE)
     Path(a.output).parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(a.output, dpi=200)
     print(f"Saved: {a.output}")
