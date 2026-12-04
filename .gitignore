@@ -12,5 +12,3 @@ data/raw/
 data/clean_markets.csv
 data/clean_markets_v2.csv
 data/merged_monthly.csv
-data/*
-data/raw
