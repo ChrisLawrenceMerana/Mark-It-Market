@@ -217,3 +217,8 @@ def test_cli_fails_when_refined_file_is_missing(tmp_path):
     )
     assert result.returncode != 0
     assert "not found" in result.stderr
+
+
+def test_rebase_cpi_missing_base_month_raises():
+    with pytest.raises(MergeCheckError, match="Base month"):
+        rebase_cpi(make_cpi(), base_month="2019-01-01")
