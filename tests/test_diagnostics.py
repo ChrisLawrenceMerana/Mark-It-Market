@@ -1,12 +1,15 @@
-﻿"""Tests for src/diagnostics.py."""
+﻿﻿"""Tests for src/diagnostics.py."""
 
 from __future__ import annotations
+
+import logging
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from src.diagnostics import (
+    build_pipeline_summary,
     market_quality,
     missingness_by_commodity,
     missingness_by_year,
@@ -91,3 +94,11 @@ def test_run_diagnostics_writes_all_tables(tmp_path):
     assert len(tables) == 4
     for name in tables:
         assert (tmp_path / name).exists()
+
+
+def test_build_pipeline_summary_warns_for_each_missing_report(tmp_path, caplog):
+    with caplog.at_level(logging.WARNING):
+        summary = build_pipeline_summary(tmp_path)
+    assert summary.empty
+    for name in ("cleaning_report.csv", "refine_report.csv", "merge_checks.csv"):
+        assert name in caplog.text

@@ -243,13 +243,20 @@ def market_quality(df: pd.DataFrame, min_days: int = 100) -> pd.DataFrame:
     return out.reset_index()[cols].sort_values("priced_days").reset_index(drop=True)
 
 
+def _warn_missing(path: Path) -> None:
+    """Log that an audit report is absent, so an incomplete summary is not mistaken for a full one."""
+    logger.warning("Pipeline summary is incomplete: %s not found (run run_pipeline.py first)", path)
+
+
 def build_pipeline_summary(out_dir: str | Path = "data") -> pd.DataFrame:
     """Combine phase-1, phase-2, and phase-3 audit CSVs if available."""
     out_dir = Path(out_dir)
     records: list[dict[str, object]] = []
 
     clean_rep = out_dir / "cleaning_report.csv"
-    if clean_rep.exists():
+    if not clean_rep.exists():
+        _warn_missing(clean_rep)
+    else:
         c = pd.read_csv(clean_rep)
         for _, row in c.iterrows():
             records.append(
@@ -263,7 +270,9 @@ def build_pipeline_summary(out_dir: str | Path = "data") -> pd.DataFrame:
             )
 
     ref_rep = out_dir / "refine_report.csv"
-    if ref_rep.exists():
+    if not ref_rep.exists():
+        _warn_missing(ref_rep)
+    else:
         r = pd.read_csv(ref_rep)
         for _, row in r.iterrows():
             records.append(
@@ -277,7 +286,9 @@ def build_pipeline_summary(out_dir: str | Path = "data") -> pd.DataFrame:
             )
 
     merge_rep = out_dir / "merge_checks.csv"
-    if merge_rep.exists():
+    if not merge_rep.exists():
+        _warn_missing(merge_rep)
+    else:
         m = pd.read_csv(merge_rep)
         for _, row in m.iterrows():
             records.append(
