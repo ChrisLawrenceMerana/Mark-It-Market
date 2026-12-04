@@ -1,0 +1,22 @@
+phase,step,rows_before,rows_after,detail
+phase_1_cleaning,loaded,383838,383838,"markets=63, missing_prices=68125"
+phase_1_cleaning,normalise_market_names,383838,383838,"markets=48, missing_prices=68125"
+phase_1_cleaning,drop_invalid_markets,383838,381956,"markets=47, missing_prices=66243"
+phase_1_cleaning,recode_nonpositive_prices,381956,381956,"markets=47, missing_prices=66310"
+phase_1_cleaning,resolve_duplicates_by_filename_date,381956,380773,"markets=47, missing_prices=66092"
+phase_1_cleaning,drop_exact_duplicates,380773,380438,"markets=47, missing_prices=66081"
+phase_1_cleaning,resolve_remaining_conflicts,380438,380431,"markets=47, missing_prices=66081"
+phase_2_refine,repair_labels,380431,380431,changed=336; 4 label patterns
+phase_2_refine,drop_rare,380431,380403,changed=28; commodities seen on < 5 dates: ['Sugar (Refined)']
+phase_2_refine,egg_unit,380403,380403,changed=48; egg price > 30.0 per piece set to NaN
+phase_2_refine,outliers,380403,380403,changed=4; ratio to cell median > 3.0 or < 1/3.0 (cells with >= 5 markets); recoded=False
+phase_2_refine,price_mid,380403,380403,changed=314274; rows_changed = rows with a midpoint; NaN if low or high is missing
+phase_2_refine,commodity_series,380403,380403,changed=15620; relabelled items sharing one id: {'Galunggong': 'Galunggong (Local)'}
+phase_2_refine,coverage,380403,380403,changed=4936; rows flagged for markets with < 100 priced days
+phase_2_refine,dtypes,380403,380403,changed=0; available -> nullable boolean
+phase_3_merge,rows_before_merge,,17143,merge_checks
+phase_3_merge,rows_after_merge,,17143,merge_checks
+phase_3_merge,rows_unmapped_commodity,,0,merge_checks
+phase_3_merge,rows_no_cpi_for_month,,0,merge_checks
+phase_3_merge,cpi_codes_used,,9,merge_checks
+phase_3_merge,months_covered,,52,merge_checks

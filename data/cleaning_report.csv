@@ -1,0 +1,8 @@
+step,rows_before,rows_after,markets_after,missing_prices_after
+loaded,383838,383838,63,68125
+normalise_market_names,383838,383838,48,68125
+drop_invalid_markets,383838,381956,47,66243
+recode_nonpositive_prices,381956,381956,47,66310
+resolve_duplicates_by_filename_date,381956,380773,47,66092
+drop_exact_duplicates,380773,380438,47,66081
+resolve_remaining_conflicts,380438,380431,47,66081

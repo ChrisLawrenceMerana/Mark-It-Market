@@ -1,0 +1,7 @@
+check,value,detail
+rows_before_merge,17143,
+rows_after_merge,17143,must equal rows_before_merge
+rows_unmapped_commodity,0,
+rows_no_cpi_for_month,0,
+cpi_codes_used,9,
+months_covered,52,

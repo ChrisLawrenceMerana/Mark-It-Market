@@ -1,0 +1,6 @@
+year,total_rows,priced_rows,missing_mid_rows,missing_mid_pct,distinct_dates,distinct_markets,distinct_series,outlier_rows,suspect_date_rows,inverted_price_rows,short_history_rows
+2021,10040,9292,748,7.45,86,13,10,0,0,0,0
+2022,46750,39035,7715,16.5,253,36,15,1,823,0,1284
+2023,78169,54940,23229,29.72,253,38,17,0,0,0,540
+2024,134052,106241,27811,20.75,279,30,19,2,228,0,0
+2025,111392,104766,6626,5.95,295,34,21,1,728,0,3112

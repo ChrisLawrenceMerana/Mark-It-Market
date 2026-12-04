@@ -1,0 +1,9 @@
+step,rows_before,rows_after,rows_changed,note
+repair_labels,380431,380431,336,4 label patterns
+drop_rare,380431,380403,28,commodities seen on < 5 dates: ['Sugar (Refined)']
+egg_unit,380403,380403,48,egg price > 30.0 per piece set to NaN
+outliers,380403,380403,4,ratio to cell median > 3.0 or < 1/3.0 (cells with >= 5 markets); recoded=False
+price_mid,380403,380403,314274,rows_changed = rows with a midpoint; NaN if low or high is missing
+commodity_series,380403,380403,15620,relabelled items sharing one id: {'Galunggong': 'Galunggong (Local)'}
+coverage,380403,380403,4936,rows flagged for markets with < 100 priced days
+dtypes,380403,380403,0,available -> nullable boolean

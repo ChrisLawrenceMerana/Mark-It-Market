@@ -1,0 +1,48 @@
+market,first_priced_date,last_priced_date,priced_days,total_rows,priced_rows,missing_mid_pct,outlier_rows,suspect_date_rows,inverted_price_rows,short_history
+Frisco Market,2023-06-12,2023-11-03,36,540,108,80.0,0,0,0,True
+Wowee Market,2022-01-03,2022-08-26,62,314,165,47.45,0,0,0,True
+Farmer's Market,2022-01-03,2022-08-29,65,314,174,44.59,0,0,0,True
+New Arayat Market,2022-01-03,2022-08-29,66,314,306,2.55,0,0,0,True
+Sta. Ana Market,2022-01-03,2022-09-12,68,342,183,46.49,0,4,0,True
+Alabang Central Market,2025-09-23,2025-12-31,75,975,909,6.77,0,26,0,True
+Mutya ng Pasig Mega Market,2025-09-23,2025-12-31,82,1062,1011,4.8,0,26,0,True
+Grace Marketplace,2025-09-23,2025-12-31,83,1075,997,7.26,0,26,0,True
+Visayas Avenue Wet & Dry Market,2022-01-03,2023-08-04,148,1148,425,62.98,0,9,0,False
+Tandang Sora Market,2022-01-03,2023-08-04,148,1148,425,62.98,0,9,0,False
+Aling Clara's Wet & Dry Market,2022-01-03,2023-12-29,179,1653,523,68.36,0,9,0,False
+Litex Wet and Dry Market,2022-01-03,2023-12-22,184,1747,533,69.49,0,9,0,False
+Da Best Sangandaan Market,2022-01-03,2023-12-29,189,1781,547,69.29,1,9,0,False
+Concepcion Dos Wet and Dry Market,2022-01-03,2023-12-29,194,1884,565,70.01,0,9,0,False
+Marikina Zone Market,2022-01-03,2023-12-29,195,1916,950,50.42,0,9,0,False
+New Parang Market,2022-01-03,2023-12-29,195,1916,568,70.35,0,9,0,False
+Obrero Market,2025-02-08,2025-12-31,258,3345,3301,1.32,0,26,0,False
+Blumentritt Market,2022-01-03,2025-02-07,425,5916,4102,30.66,0,9,0,False
+Balintawak (Cloverleaf) Market,2024-04-16,2025-12-31,493,7778,6248,19.67,0,45,0,False
+Pateros Market,2023-11-06,2025-09-22,504,8095,5524,31.76,0,0,0,False
+Maypajo Public Market,2023-11-06,2025-12-31,569,8881,7340,17.35,0,13,0,False
+Navotas Agora Market,2023-11-06,2025-12-31,588,9178,8004,12.79,0,45,0,False
+New Marulas Public Market,2023-11-06,2025-12-31,598,9332,8527,8.63,0,45,0,False
+Murphy Public Market,2022-01-03,2025-12-31,609,8464,6296,25.61,1,35,0,False
+Taguig People's Market,2022-01-03,2025-12-31,616,8889,7981,10.21,0,32,0,False
+Kamuning Public Market,2023-06-12,2025-12-31,635,9913,8400,15.26,0,26,0,False
+Trabajo Market,2022-01-03,2025-12-31,682,9208,7612,17.33,0,35,0,False
+Bicutan Market,2022-01-03,2025-12-31,726,10165,8464,16.73,0,41,0,False
+Dagonoy Market,2022-01-03,2025-12-31,729,10254,8145,20.57,0,35,0,False
+Paco Market,2022-01-03,2025-12-31,742,10508,8600,18.16,0,54,0,False
+Cartimar Market,2022-01-03,2025-12-31,744,10554,7807,26.03,1,35,0,False
+Mandaluyong Public Market,2022-01-03,2025-12-31,757,10684,7876,26.28,0,35,0,False
+La Huerta Market,2022-01-03,2025-12-29,757,10719,7428,30.7,0,35,0,False
+Agora Public Market,2022-01-03,2025-12-31,771,10828,8929,17.54,0,54,0,False
+Pamilihang Lungsod ng Muntinlupa,2021-09-01,2025-09-22,930,13818,12054,12.77,0,39,0,False
+Guadalupe Public Market,2021-09-01,2025-12-04,1013,14038,11903,15.21,0,75,0,False
+Pasig City Mega Market,2021-09-01,2025-09-22,1048,15356,14533,5.36,0,59,0,False
+Malabon Central Market,2021-11-02,2025-12-31,1061,15423,14257,7.56,1,72,0,False
+Pritil Market,2021-11-08,2025-12-31,1080,14839,12382,16.56,0,104,0,False
+Commonwealth Market,2021-09-01,2025-12-31,1091,14798,13663,7.67,0,85,0,False
+San Andres Market,2021-09-01,2025-12-31,1119,15039,12580,16.35,0,84,0,False
+Pasay City Market,2021-09-01,2025-12-31,1130,16476,14712,10.71,0,75,0,False
+Quinta Market,2021-09-01,2025-12-31,1139,16490,13610,17.47,0,94,0,False
+Marikina Public Market,2021-09-01,2025-12-31,1140,15848,14855,6.27,0,75,0,False
+Mega Q-mart,2021-09-01,2025-12-31,1145,15687,14616,6.83,0,65,0,False
+New Las Piñas City Public Market,2021-09-01,2025-12-31,1145,15980,12995,18.68,0,94,0,False
+Muñoz Market,2021-09-01,2025-12-31,1152,15771,13141,16.68,0,104,0,False

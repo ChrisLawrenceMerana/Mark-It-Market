@@ -1,0 +1,81 @@
+date,commodity_series,rows,markets,mean_price_mid,status
+2022-11-28,Ampalaya,7,7,116.42857142857143,excluded - data error
+2022-11-28,Cabbage,5,5,126.0,excluded - data error
+2022-11-28,Egg (Medium),7,7,7.095714285714286,excluded - data error
+2022-11-28,Fresh Pork Kasim/Pigue,26,26,309.4230769230769,excluded - data error
+2022-11-28,Fresh Pork Liempo,26,26,189.51923076923077,excluded - data error
+2022-11-28,Frozen Pork Kasim/Pigue,13,13,230.0,excluded - data error
+2022-11-28,Frozen Pork Liempo,30,30,187.83333333333334,excluded - data error
+2022-11-28,Galunggong (Local),6,6,240.83333333333334,excluded - data error
+2022-11-28,Pechay Baguio,7,7,91.42857142857143,excluded - data error
+2022-11-28,Red Onion (Local),7,7,270.0,excluded - data error
+2022-11-28,Sugar (Washed),7,7,87.64285714285714,excluded - data error
+2022-11-28,Tilapia,7,7,123.92857142857143,excluded - data error
+2022-11-28,Tomato,7,7,90.71428571428571,excluded - data error
+2022-11-28,Well-milled Rice (Local),7,7,40.714285714285715,excluded - data error
+2022-12-28,Fresh Pork Kasim/Pigue,13,13,302.6923076923077,excluded - data error
+2022-12-28,Fresh Pork Liempo,13,13,353.46153846153845,excluded - data error
+2022-12-28,Fresh Whole Chicken,13,13,198.26923076923077,excluded - data error
+2022-12-28,Frozen Pork Kasim/Pigue,8,8,228.125,excluded - data error
+2022-12-28,Frozen Pork Liempo,7,7,274.2857142857143,excluded - data error
+2022-12-28,Red Onion (Local),1,1,85.0,excluded - data error
+2022-12-28,Tilapia,4,4,42.25,excluded - data error
+2022-12-28,Tomato,8,8,41.25,excluded - data error
+2022-12-29,Fresh Pork Kasim/Pigue,13,13,303.46153846153845,excluded - data error
+2022-12-29,Fresh Pork Liempo,13,13,354.2307692307692,excluded - data error
+2022-12-29,Fresh Whole Chicken,13,13,199.03846153846155,excluded - data error
+2022-12-29,Frozen Pork Kasim/Pigue,8,8,228.125,excluded - data error
+2022-12-29,Frozen Pork Liempo,7,7,279.64285714285717,excluded - data error
+2022-12-29,Red Onion (Local),2,2,97.5,excluded - data error
+2022-12-29,Tilapia,5,5,41.9,excluded - data error
+2022-12-29,Tomato,7,7,41.5,excluded - data error
+2022-12-30,Fresh Pork Kasim/Pigue,28,28,299.64285714285717,excluded - data error
+2022-12-30,Fresh Pork Liempo,28,28,357.14285714285717,excluded - data error
+2022-12-30,Fresh Whole Chicken,28,28,204.89285714285714,excluded - data error
+2022-12-30,Frozen Pork Kasim/Pigue,24,24,297.5,excluded - data error
+2022-12-30,Frozen Pork Liempo,22,22,341.8181818181818,excluded - data error
+2022-12-30,Red Onion (Local),1,1,95.0,excluded - data error
+2022-12-30,Tilapia,4,4,42.375,excluded - data error
+2022-12-30,Tomato,6,6,41.0,excluded - data error
+2024-09-03,Ampalaya,12,12,71.875,excluded - data error
+2024-09-03,Cabbage (Rareball),9,9,210.55555555555554,excluded - data error
+2024-09-03,Cabbage (Scorpio),12,12,211.66666666666666,excluded - data error
+2024-09-03,Cabbage (Wonderball),12,12,267.5,excluded - data error
+2024-09-03,Corn (White),1,1,80.0,excluded - data error
+2024-09-03,Corn (Yellow),11,11,67.72727272727273,excluded - data error
+2024-09-03,Egg (Medium),12,12,8.025,excluded - data error
+2024-09-03,Fresh Pork Kasim/Pigue,12,12,310.0,excluded - data error
+2024-09-03,Fresh Pork Liempo,12,12,352.5,excluded - data error
+2024-09-03,Fresh Whole Chicken,12,12,206.75,excluded - data error
+2024-09-03,Frozen Pork Liempo,11,11,247.8181818181818,excluded - data error
+2024-09-03,Galunggong (Local),10,10,239.0,excluded - data error
+2024-09-03,Pechay Baguio,12,12,105.0,excluded - data error
+2024-09-03,Red Onion (Local),12,12,70.0,excluded - data error
+2024-09-03,Sugar (Washed),10,10,296.0,excluded - data error
+2024-09-03,Tilapia,11,11,143.4090909090909,excluded - data error
+2024-09-03,Tomato,12,12,76.25,excluded - data error
+2024-09-03,Well-milled Rice (Local),12,12,50.875,excluded - data error
+2025-09-26,Ampalaya,26,26,8.363846153846154,excluded - data error
+2025-09-26,Cabbage,11,11,105.0,excluded - data error
+2025-09-26,Eggplant,26,26,144.03846153846155,excluded - data error
+2025-09-26,Fresh Pork Kasim/Pigue,24,24,324.1666666666667,excluded - data error
+2025-09-26,Fresh Pork Liempo,23,23,356.0869565217391,excluded - data error
+2025-09-26,Fresh Whole Chicken,26,26,406.7307692307692,excluded - data error
+2025-09-26,Galunggong (Local),25,25,157.2,excluded - data error
+2025-09-26,Red Onion (Local),26,26,121.15384615384616,excluded - data error
+2025-09-26,Sugar (Washed),26,26,79.86538461538461,excluded - data error
+2025-09-26,Tilapia,21,21,252.14285714285714,excluded - data error
+2025-09-26,Tomato,26,26,118.65384615384616,excluded - data error
+2025-09-26,Well-milled Rice (Local),25,25,46.34,excluded - data error
+2025-11-04,Ampalaya,30,30,8.344333333333333,excluded - data error
+2025-11-04,Cabbage,18,18,82.22222222222223,excluded - data error
+2025-11-04,Eggplant,30,30,107.91666666666667,excluded - data error
+2025-11-04,Fresh Pork Kasim/Pigue,22,22,335.22727272727275,excluded - data error
+2025-11-04,Fresh Pork Liempo,30,30,345.5,excluded - data error
+2025-11-04,Fresh Whole Chicken,30,30,394.25,excluded - data error
+2025-11-04,Galunggong (Local),30,30,153.83333333333334,excluded - data error
+2025-11-04,Red Onion (Local),30,30,139.0,excluded - data error
+2025-11-04,Sugar (Washed),30,30,137.83333333333334,excluded - data error
+2025-11-04,Tilapia,26,26,248.84615384615384,excluded - data error
+2025-11-04,Tomato,30,30,101.08333333333333,excluded - data error
+2025-11-04,Well-milled Rice (Local),30,30,48.88333333333333,excluded - data error

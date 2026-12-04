@@ -1,0 +1,640 @@
+question,dimension,slice,market,value
+Q1,overall,overall,Balintawak (Cloverleaf) Market,1.9765094508318177
+Q1,overall,overall,Pasig City Mega Market,1.9517879132568952
+Q1,overall,overall,Navotas Agora Market,1.948659377014705
+Q1,overall,overall,Commonwealth Market,1.9317459975567213
+Q1,overall,overall,New Marulas Public Market,1.8853502203419272
+Q1,overall,overall,Murphy Public Market,1.874766099227649
+Q1,overall,overall,Pasay City Market,1.8134786354920398
+Q1,overall,overall,Muñoz Market,1.78672700201803
+Q1,overall,overall,Mutya ng Pasig Mega Market,1.6886107219087183
+Q1,overall,overall,Mega Q-mart,1.6805802295292125
+Q1,overall,overall,Bicutan Market,1.6772971869173057
+Q1,overall,overall,Pamilihang Lungsod ng Muntinlupa,1.6180905155797398
+Q1,overall,overall,Malabon Central Market,1.5836144014290374
+Q1,overall,overall,Guadalupe Public Market,1.5677231639154046
+Q1,overall,overall,Quinta Market,1.5542466807232673
+Q1,overall,overall,Alabang Central Market,1.541254610068615
+Q1,overall,overall,Marikina Public Market,1.5352697565592928
+Q1,overall,overall,Pritil Market,1.5244908791481664
+Q1,overall,overall,Kamuning Public Market,1.3712193051380226
+Q1,overall,overall,San Andres Market,1.3440282039411398
+Q1,overall,overall,Taguig People's Market,1.312219266314667
+Q1,overall,overall,Mandaluyong Public Market,1.2789008303777383
+Q1,overall,overall,New Las Piñas City Public Market,1.2657656499293843
+Q1,overall,overall,Blumentritt Market,1.2619705211428067
+Q1,overall,overall,Grace Marketplace,1.2576625610480905
+Q1,overall,overall,Maypajo Public Market,1.2368796829162
+Q1,overall,overall,Pateros Market,1.1877405389071043
+Q1,overall,overall,La Huerta Market,1.1829609496899964
+Q1,overall,overall,Cartimar Market,1.164118771912096
+Q1,overall,overall,Paco Market,1.1078217127122383
+Q1,overall,overall,Dagonoy Market,1.042447800632342
+Q1,overall,overall,Agora Public Market,0.9931731303216353
+Q1,overall,overall,Trabajo Market,0.9450221881308412
+Q1,overall,overall,Obrero Market,0.7035917960134819
+Q2,overall,overall,Balintawak (Cloverleaf) Market,0.8364982562917013
+Q2,overall,overall,Marikina Zone Market,0.9057994030654747
+Q2,overall,overall,Commonwealth Market,0.9199900053147206
+Q2,overall,overall,Bicutan Market,0.9234356622925134
+Q2,overall,overall,Wowee Market,0.929355558365703
+Q2,overall,overall,Pamilihang Lungsod ng Muntinlupa,0.9417646581226312
+Q2,overall,overall,Pasay City Market,0.9423113449287843
+Q2,overall,overall,Alabang Central Market,0.9496877154152682
+Q2,overall,overall,Litex Wet and Dry Market,0.9550138252063569
+Q2,overall,overall,Malabon Central Market,0.9625102002331485
+Q2,overall,overall,Pasig City Mega Market,0.9709194703486762
+Q2,overall,overall,Muñoz Market,0.9777361618361265
+Q2,overall,overall,Mega Q-mart,0.9798937532465688
+Q2,overall,overall,Paco Market,0.9833813787111795
+Q2,overall,overall,La Huerta Market,0.9888694592179564
+Q2,overall,overall,Maypajo Public Market,0.9931068812293731
+Q2,overall,overall,Blumentritt Market,0.9980428716443154
+Q2,overall,overall,Cartimar Market,1.000815292400114
+Q2,overall,overall,Dagonoy Market,1.0009299055208705
+Q2,overall,overall,New Arayat Market,1.0067312234552646
+Q2,overall,overall,Marikina Public Market,1.015350793096082
+Q2,overall,overall,Agora Public Market,1.0160616792191022
+Q2,overall,overall,Quinta Market,1.0169030383257687
+Q2,overall,overall,New Parang Market,1.0172511240547646
+Q2,overall,overall,Murphy Public Market,1.0175554908180668
+Q2,overall,overall,New Las Piñas City Public Market,1.01767702097379
+Q2,overall,overall,Pritil Market,1.0189549276047634
+Q2,overall,overall,Navotas Agora Market,1.01915557998362
+Q2,overall,overall,Tandang Sora Market,1.0200652543036886
+Q2,overall,overall,Grace Marketplace,1.0217756234138788
+Q2,overall,overall,Visayas Avenue Wet & Dry Market,1.0273549340928612
+Q2,overall,overall,Taguig People's Market,1.0274577389787054
+Q2,overall,overall,Aling Clara's Wet & Dry Market,1.0289240703799305
+Q2,overall,overall,Guadalupe Public Market,1.0312140359292072
+Q2,overall,overall,Kamuning Public Market,1.0357929855856765
+Q2,overall,overall,Mutya ng Pasig Mega Market,1.0380792903034997
+Q2,overall,overall,Trabajo Market,1.0384446951643667
+Q2,overall,overall,Farmer's Market,1.0389485099136593
+Q2,overall,overall,Obrero Market,1.0404191292915959
+Q2,overall,overall,Concepcion Dos Wet and Dry Market,1.0484305211942946
+Q2,overall,overall,San Andres Market,1.0489671181668216
+Q2,overall,overall,Mandaluyong Public Market,1.0499274934367795
+Q2,overall,overall,Da Best Sangandaan Market,1.069353083806558
+Q2,overall,overall,Frisco Market,1.0729204520120037
+Q2,overall,overall,New Marulas Public Market,1.073271726319984
+Q2,overall,overall,Pateros Market,1.0892365313754562
+Q2,overall,overall,Sta. Ana Market,1.0926415254853399
+Q1,year,2022,Pasig City Mega Market,3.281643954946184
+Q1,year,2022,Quinta Market,2.0262388729558336
+Q1,year,2022,Marikina Public Market,1.862963836307616
+Q1,year,2022,Malabon Central Market,1.8341246412862058
+Q1,year,2022,Marikina Zone Market,1.8296045836451333
+Q1,year,2022,Pasay City Market,1.7380039045951645
+Q1,year,2022,Muñoz Market,1.6652892645027533
+Q1,year,2022,Commonwealth Market,1.6281881610608016
+Q1,year,2022,Pritil Market,1.618427252329182
+Q1,year,2022,New Parang Market,1.5276793379294404
+Q1,year,2022,Guadalupe Public Market,1.5059972088208944
+Q1,year,2022,Mega Q-mart,1.4941641717724035
+Q1,year,2022,Pamilihang Lungsod ng Muntinlupa,1.4446746613557788
+Q1,year,2022,Blumentritt Market,1.4426294978317415
+Q1,year,2022,Mandaluyong Public Market,1.4416557593579353
+Q1,year,2022,New Las Piñas City Public Market,1.0948922357324455
+Q1,year,2022,Trabajo Market,1.0834258709982465
+Q1,year,2022,Visayas Avenue Wet & Dry Market,0.9384902344885347
+Q1,year,2022,La Huerta Market,0.9353466743345348
+Q1,year,2022,Tandang Sora Market,0.8519363052140594
+Q1,year,2022,Bicutan Market,0.8409597330139269
+Q1,year,2022,Concepcion Dos Wet and Dry Market,0.8043138759985632
+Q1,year,2022,Litex Wet and Dry Market,0.7589298973778716
+Q1,year,2022,San Andres Market,0.6909642735359464
+Q1,year,2022,Murphy Public Market,0.6817313214743835
+Q1,year,2022,Aling Clara's Wet & Dry Market,0.47475938672984036
+Q1,year,2022,Cartimar Market,0.3756333958245385
+Q1,year,2022,Da Best Sangandaan Market,0.3047683310841205
+Q1,year,2022,Agora Public Market,0.29264004533413934
+Q1,year,2022,Dagonoy Market,0.2554729041640579
+Q1,year,2022,Paco Market,0.2298885447030608
+Q2,year,2022,Marikina Zone Market,0.9147258435106742
+Q2,year,2022,Wowee Market,0.929355558365703
+Q2,year,2022,Commonwealth Market,0.9325135320948377
+Q2,year,2022,Blumentritt Market,0.9395865053494612
+Q2,year,2022,Taguig People's Market,0.9446644146026434
+Q2,year,2022,Bicutan Market,0.9542982765187048
+Q2,year,2022,Pamilihang Lungsod ng Muntinlupa,0.9553015451412735
+Q2,year,2022,Litex Wet and Dry Market,0.9648558951991169
+Q2,year,2022,Pasig City Mega Market,0.9729561269405175
+Q2,year,2022,Pasay City Market,0.9778674657621153
+Q2,year,2022,Paco Market,0.9839428862149278
+Q2,year,2022,Muñoz Market,0.9850212590803257
+Q2,year,2022,Malabon Central Market,0.9891040071963332
+Q2,year,2022,Mega Q-mart,0.9955161321034304
+Q2,year,2022,La Huerta Market,0.9981028961176218
+Q2,year,2022,New Las Piñas City Public Market,1.0004776929953254
+Q2,year,2022,Marikina Public Market,1.006209180196243
+Q2,year,2022,New Arayat Market,1.0067312234552646
+Q2,year,2022,Murphy Public Market,1.0094191058674111
+Q2,year,2022,Trabajo Market,1.0115799023165957
+Q2,year,2022,Cartimar Market,1.0155395803270064
+Q2,year,2022,Visayas Avenue Wet & Dry Market,1.016037557630126
+Q2,year,2022,Aling Clara's Wet & Dry Market,1.0165900007011492
+Q2,year,2022,Tandang Sora Market,1.0166931218608464
+Q2,year,2022,New Parang Market,1.0195678835684578
+Q2,year,2022,Agora Public Market,1.0199363664254428
+Q2,year,2022,Guadalupe Public Market,1.0242850041368676
+Q2,year,2022,Quinta Market,1.0266200869229685
+Q2,year,2022,San Andres Market,1.030981681806496
+Q2,year,2022,Dagonoy Market,1.0336109191245755
+Q2,year,2022,Pritil Market,1.0343812661387142
+Q2,year,2022,Farmer's Market,1.0389485099136593
+Q2,year,2022,Concepcion Dos Wet and Dry Market,1.054026143704517
+Q2,year,2022,Da Best Sangandaan Market,1.0562439352170456
+Q2,year,2022,Mandaluyong Public Market,1.0610055841666752
+Q2,year,2022,Sta. Ana Market,1.0926415254853399
+Q1,year,2023,Cartimar Market,2.590878884910482
+Q1,year,2023,Navotas Agora Market,2.3237710709744093
+Q1,year,2023,Pasay City Market,2.293913212144621
+Q1,year,2023,Kamuning Public Market,2.1137738993994195
+Q1,year,2023,Bicutan Market,2.069506226418237
+Q1,year,2023,Malabon Central Market,2.0122827894839665
+Q1,year,2023,Muñoz Market,1.9584077826004955
+Q1,year,2023,Paco Market,1.9395436532605839
+Q1,year,2023,Mega Q-mart,1.9114015370961854
+Q1,year,2023,Taguig People's Market,1.8444202466123691
+Q1,year,2023,Maypajo Public Market,1.8281669445030035
+Q1,year,2023,New Marulas Public Market,1.8110946172219595
+Q1,year,2023,Dagonoy Market,1.7664082664924095
+Q1,year,2023,Commonwealth Market,1.7354554025627298
+Q1,year,2023,Pasig City Mega Market,1.6220926223327643
+Q1,year,2023,Marikina Public Market,1.604256669864273
+Q1,year,2023,Mandaluyong Public Market,1.6025735510953703
+Q1,year,2023,Blumentritt Market,1.5859032826946062
+Q1,year,2023,Murphy Public Market,1.4835381502390153
+Q1,year,2023,Quinta Market,1.4663580087105865
+Q1,year,2023,Guadalupe Public Market,1.451468611578363
+Q1,year,2023,San Andres Market,1.4253697679814252
+Q1,year,2023,Pritil Market,1.4095682332469952
+Q1,year,2023,Agora Public Market,1.3696382753926897
+Q1,year,2023,Pamilihang Lungsod ng Muntinlupa,1.3042411691875455
+Q1,year,2023,Trabajo Market,1.2154930322911428
+Q1,year,2023,Marikina Zone Market,1.200289769631794
+Q1,year,2023,New Las Piñas City Public Market,1.1866923138918317
+Q1,year,2023,La Huerta Market,1.1692341136029485
+Q1,year,2023,Pateros Market,1.0715591864930163
+Q1,year,2023,Litex Wet and Dry Market,1.0303809286715437
+Q1,year,2023,Concepcion Dos Wet and Dry Market,0.9220839359800875
+Q1,year,2023,New Parang Market,0.6841356748664799
+Q1,year,2023,Da Best Sangandaan Market,0.6316047362832882
+Q2,year,2023,Marikina Zone Market,0.8972488127442854
+Q2,year,2023,Litex Wet and Dry Market,0.944592809919905
+Q2,year,2023,Bicutan Market,0.9467087742339267
+Q2,year,2023,Pamilihang Lungsod ng Muntinlupa,0.9501950801639706
+Q2,year,2023,Pasay City Market,0.9549781521403938
+Q2,year,2023,Pasig City Mega Market,0.9613867496768436
+Q2,year,2023,Commonwealth Market,0.9616240379977152
+Q2,year,2023,Blumentritt Market,0.9744634277591323
+Q2,year,2023,Malabon Central Market,0.9767687954402734
+Q2,year,2023,Mega Q-mart,0.9786203469856711
+Q2,year,2023,Muñoz Market,0.981877484635915
+Q2,year,2023,Pritil Market,0.9896390809580483
+Q2,year,2023,Paco Market,0.9910150171716938
+Q2,year,2023,La Huerta Market,0.998595066429099
+Q2,year,2023,Navotas Agora Market,1.0027490645725519
+Q2,year,2023,Agora Public Market,1.0058786171960823
+Q2,year,2023,Murphy Public Market,1.006408945302837
+Q2,year,2023,Maypajo Public Market,1.007585559311412
+Q2,year,2023,Taguig People's Market,1.0099638272483205
+Q2,year,2023,Cartimar Market,1.011226498410214
+Q2,year,2023,New Parang Market,1.0150630734029447
+Q2,year,2023,Kamuning Public Market,1.0153007408526902
+Q2,year,2023,Quinta Market,1.0206344761566635
+Q2,year,2023,Dagonoy Market,1.0242846311970621
+Q2,year,2023,New Las Piñas City Public Market,1.024603071926782
+Q2,year,2023,Tandang Sora Market,1.0266660241918046
+Q2,year,2023,Marikina Public Market,1.0316488875227805
+Q2,year,2023,Trabajo Market,1.032251030288236
+Q2,year,2023,Concepcion Dos Wet and Dry Market,1.0430901376055928
+Q2,year,2023,Aling Clara's Wet & Dry Market,1.0431675985445472
+Q2,year,2023,Mandaluyong Public Market,1.0474206440085856
+Q2,year,2023,San Andres Market,1.0475965303312684
+Q2,year,2023,Visayas Avenue Wet & Dry Market,1.049508096530555
+Q2,year,2023,Guadalupe Public Market,1.0552275961543929
+Q2,year,2023,New Marulas Public Market,1.070532372173901
+Q2,year,2023,Frisco Market,1.0729204520120037
+Q2,year,2023,Pateros Market,1.0826403639949482
+Q2,year,2023,Da Best Sangandaan Market,1.083058102786499
+Q1,year,2024,Commonwealth Market,2.3508358568565875
+Q1,year,2024,Murphy Public Market,2.1301588566668452
+Q1,year,2024,Navotas Agora Market,2.1006210099694247
+Q1,year,2024,New Marulas Public Market,2.090271943545156
+Q1,year,2024,Balintawak (Cloverleaf) Market,1.9758845131718457
+Q1,year,2024,Guadalupe Public Market,1.9541601038250644
+Q1,year,2024,Pamilihang Lungsod ng Muntinlupa,1.8636775885246926
+Q1,year,2024,Bicutan Market,1.8512285116391614
+Q1,year,2024,Pasay City Market,1.732986692895581
+Q1,year,2024,Marikina Public Market,1.58802659100757
+Q1,year,2024,Muñoz Market,1.5381759320703214
+Q1,year,2024,Mega Q-mart,1.4806192783570258
+Q1,year,2024,Pritil Market,1.463694169265298
+Q1,year,2024,Pasig City Mega Market,1.4077445228601109
+Q1,year,2024,Quinta Market,1.3881224984262261
+Q1,year,2024,New Las Piñas City Public Market,1.3790073443056163
+Q1,year,2024,Kamuning Public Market,1.3379012522029021
+Q1,year,2024,Pateros Market,1.3315406316571567
+Q1,year,2024,San Andres Market,1.3191778568039858
+Q1,year,2024,Mandaluyong Public Market,1.2897332073304675
+Q1,year,2024,Malabon Central Market,1.2309504654496368
+Q1,year,2024,Blumentritt Market,1.1652841520441604
+Q1,year,2024,Paco Market,1.156106995177889
+Q1,year,2024,Taguig People's Market,1.1513488920568908
+Q1,year,2024,Trabajo Market,1.141803171992216
+Q1,year,2024,Cartimar Market,1.127372164093726
+Q1,year,2024,Maypajo Public Market,1.115029364591949
+Q1,year,2024,Agora Public Market,1.1142960092195717
+Q1,year,2024,La Huerta Market,1.0937570538194636
+Q1,year,2024,Dagonoy Market,1.0726065734034629
+Q2,year,2024,Balintawak (Cloverleaf) Market,0.8103642652761982
+Q2,year,2024,Commonwealth Market,0.8951915939628196
+Q2,year,2024,Bicutan Market,0.9137814374167467
+Q2,year,2024,Pamilihang Lungsod ng Muntinlupa,0.9255303805662761
+Q2,year,2024,Pasay City Market,0.9335109527153863
+Q2,year,2024,Malabon Central Market,0.9506860939423444
+Q2,year,2024,Muñoz Market,0.9754582865199454
+Q2,year,2024,Pasig City Mega Market,0.9772105674956735
+Q2,year,2024,Maypajo Public Market,0.9807395658009336
+Q2,year,2024,Mega Q-mart,0.9830119161150012
+Q2,year,2024,Cartimar Market,0.9854623353129915
+Q2,year,2024,La Huerta Market,0.9865624416890668
+Q2,year,2024,Paco Market,0.9964115366009444
+Q2,year,2024,Dagonoy Market,0.997715796830398
+Q2,year,2024,Marikina Public Market,0.9978743293267495
+Q2,year,2024,Quinta Market,1.0055507371650345
+Q2,year,2024,Guadalupe Public Market,1.0085743482196854
+Q2,year,2024,Blumentritt Market,1.013419895679333
+Q2,year,2024,Agora Public Market,1.0166211918966142
+Q2,year,2024,Trabajo Market,1.0210339416726453
+Q2,year,2024,Navotas Agora Market,1.021434388273263
+Q2,year,2024,Pritil Market,1.0274068818008677
+Q2,year,2024,Murphy Public Market,1.0300096689225735
+Q2,year,2024,Kamuning Public Market,1.03691574973158
+Q2,year,2024,New Las Piñas City Public Market,1.04091537564036
+Q2,year,2024,San Andres Market,1.0528865943736938
+Q2,year,2024,Mandaluyong Public Market,1.0529519724506822
+Q2,year,2024,Taguig People's Market,1.0551361940678283
+Q2,year,2024,New Marulas Public Market,1.0859611973988166
+Q2,year,2024,Pateros Market,1.0927335901593234
+Q1,year,2025,Commonwealth Market,1.981721296522753
+Q1,year,2025,Balintawak (Cloverleaf) Market,1.959414621892676
+Q1,year,2025,Murphy Public Market,1.7948768238579527
+Q1,year,2025,Navotas Agora Market,1.7661664361831926
+Q1,year,2025,New Marulas Public Market,1.6975531092372567
+Q1,year,2025,Mutya ng Pasig Mega Market,1.6886107219087183
+Q1,year,2025,Mega Q-mart,1.616768869215416
+Q1,year,2025,Alabang Central Market,1.541254610068615
+Q1,year,2025,Bicutan Market,1.4984479241614914
+Q1,year,2025,Pamilihang Lungsod ng Muntinlupa,1.4618943235903015
+Q1,year,2025,Muñoz Market,1.4549303921731864
+Q1,year,2025,Taguig People's Market,1.414367689310284
+Q1,year,2025,Pritil Market,1.3772049173424183
+Q1,year,2025,New Las Piñas City Public Market,1.3382285886782763
+Q1,year,2025,Malabon Central Market,1.297660535659988
+Q1,year,2025,La Huerta Market,1.2877802586219063
+Q1,year,2025,Pasay City Market,1.284335412468079
+Q1,year,2025,Kamuning Public Market,1.2762133689427746
+Q1,year,2025,Quinta Market,1.2637885238476982
+Q1,year,2025,Maypajo Public Market,1.2597387512829006
+Q1,year,2025,Grace Marketplace,1.2576625610480905
+Q1,year,2025,Blumentritt Market,1.2526595171868138
+Q1,year,2025,Guadalupe Public Market,1.2522519531544867
+Q1,year,2025,Mandaluyong Public Market,1.2160476291849653
+Q1,year,2025,Marikina Public Market,1.2033586471275426
+Q1,year,2025,San Andres Market,1.1330781916484176
+Q1,year,2025,Pateros Market,1.029727252912521
+Q1,year,2025,Paco Market,0.9826133471289167
+Q1,year,2025,Cartimar Market,0.9824394618415532
+Q1,year,2025,Dagonoy Market,0.9434223318007775
+Q1,year,2025,Pasig City Mega Market,0.9034839764057605
+Q1,year,2025,Agora Public Market,0.8575734465108251
+Q1,year,2025,Trabajo Market,0.7826995018370692
+Q1,year,2025,Obrero Market,0.7035917960134819
+Q2,year,2025,Balintawak (Cloverleaf) Market,0.8561006286150941
+Q2,year,2025,Commonwealth Market,0.8973219745064738
+Q2,year,2025,Bicutan Market,0.9230120015365855
+Q2,year,2025,Pasay City Market,0.9287349187941578
+Q2,year,2025,Pamilihang Lungsod ng Muntinlupa,0.9467036284752733
+Q2,year,2025,Alabang Central Market,0.9496877154152682
+Q2,year,2025,Malabon Central Market,0.9613897302402541
+Q2,year,2025,Paco Market,0.9688393692184551
+Q2,year,2025,Mega Q-mart,0.9697125140487489
+Q2,year,2025,Muñoz Market,0.977167718644924
+Q2,year,2025,Pasig City Mega Market,0.9830135277006207
+Q2,year,2025,La Huerta Market,0.9885181926659696
+Q2,year,2025,New Las Piñas City Public Market,0.9886301843263819
+Q2,year,2025,Dagonoy Market,0.9949047014072686
+Q2,year,2025,Maypajo Public Market,1.003753243683008
+Q2,year,2025,Taguig People's Market,1.00703121869296
+Q2,year,2025,Murphy Public Market,1.0086859911968715
+Q2,year,2025,Cartimar Market,1.0124463343834469
+Q2,year,2025,Marikina Public Market,1.0142863850145338
+Q2,year,2025,Agora Public Market,1.0174377457912682
+Q2,year,2025,Navotas Agora Market,1.0187831522466229
+Q2,year,2025,Guadalupe Public Market,1.01999807055098
+Q2,year,2025,Grace Marketplace,1.0217756234138788
+Q2,year,2025,Quinta Market,1.0225634839430806
+Q2,year,2025,Pritil Market,1.0355175307952336
+Q2,year,2025,Kamuning Public Market,1.0378539883939395
+Q2,year,2025,Mutya ng Pasig Mega Market,1.0380792903034997
+Q2,year,2025,Obrero Market,1.0404191292915959
+Q2,year,2025,Mandaluyong Public Market,1.0469530383734107
+Q2,year,2025,San Andres Market,1.0498341247380338
+Q2,year,2025,Trabajo Market,1.054687732591673
+Q2,year,2025,New Marulas Public Market,1.0591450897739925
+Q2,year,2025,Pateros Market,1.0861681954360802
+Q1,group,Fish,Murphy Public Market,2.6811818048192215
+Q1,group,Fish,Commonwealth Market,2.5799043995269137
+Q1,group,Fish,Mega Q-mart,2.570174974569914
+Q1,group,Fish,Guadalupe Public Market,2.4533568592423856
+Q1,group,Fish,Muñoz Market,2.2374624934647174
+Q1,group,Fish,Navotas Agora Market,2.195105357846914
+Q1,group,Fish,Quinta Market,2.125790301568258
+Q1,group,Fish,Kamuning Public Market,1.9829131661432433
+Q1,group,Fish,Malabon Central Market,1.7525742907918964
+Q1,group,Fish,San Andres Market,1.7510157808099132
+Q1,group,Fish,New Marulas Public Market,1.667065935174763
+Q1,group,Fish,Mutya ng Pasig Mega Market,1.5059783744492905
+Q1,group,Fish,Pasig City Mega Market,1.485936665312977
+Q1,group,Fish,Maypajo Public Market,1.4562534533982585
+Q1,group,Fish,Pasay City Market,1.3446796635019447
+Q1,group,Fish,Mandaluyong Public Market,1.3132758161324267
+Q1,group,Fish,Balintawak (Cloverleaf) Market,1.241810695090659
+Q1,group,Fish,Pamilihang Lungsod ng Muntinlupa,1.2257740106038442
+Q1,group,Fish,Pritil Market,1.1303453123195526
+Q1,group,Fish,Grace Marketplace,1.0932556982345214
+Q1,group,Fish,Dagonoy Market,1.0791568695806175
+Q1,group,Fish,Marikina Public Market,1.0561400304041257
+Q1,group,Fish,Bicutan Market,1.0386013087575894
+Q1,group,Fish,Taguig People's Market,0.9444425971200457
+Q1,group,Fish,Agora Public Market,0.9438678153284467
+Q1,group,Fish,Paco Market,0.9048802301716039
+Q1,group,Fish,Blumentritt Market,0.8352177085007626
+Q1,group,Fish,Trabajo Market,0.756370522708844
+Q1,group,Fish,Pateros Market,0.7059376151420914
+Q1,group,Fish,Cartimar Market,0.6709863321724348
+Q1,group,Fish,New Las Piñas City Public Market,0.6019985970399399
+Q1,group,Fish,Obrero Market,0.23921421988461494
+Q1,group,Fish,La Huerta Market,0.1515240758343904
+Q2,group,Fish,Balintawak (Cloverleaf) Market,0.8582242298575842
+Q2,group,Fish,Pasig City Mega Market,0.8749676512812301
+Q2,group,Fish,Pasay City Market,0.8927980333663131
+Q2,group,Fish,Mutya ng Pasig Mega Market,0.900632524207255
+Q2,group,Fish,Mega Q-mart,0.9143276178770545
+Q2,group,Fish,Commonwealth Market,0.9167064355298737
+Q2,group,Fish,Bicutan Market,0.919079349368276
+Q2,group,Fish,Maypajo Public Market,0.9404013445228617
+Q2,group,Fish,Navotas Agora Market,0.9658531485682003
+Q2,group,Fish,Dagonoy Market,0.9730378040597479
+Q2,group,Fish,Alabang Central Market,0.9791720530300149
+Q2,group,Fish,Pritil Market,0.9799803356821428
+Q2,group,Fish,Obrero Market,0.9811678103374876
+Q2,group,Fish,Muñoz Market,0.9814152202292992
+Q2,group,Fish,Malabon Central Market,0.9819690079472664
+Q2,group,Fish,Marikina Public Market,0.9964041192605432
+Q2,group,Fish,Blumentritt Market,0.9980132895821302
+Q2,group,Fish,Pamilihang Lungsod ng Muntinlupa,0.9994384358499748
+Q2,group,Fish,Quinta Market,1.0036212195214342
+Q2,group,Fish,Paco Market,1.0065290858869806
+Q2,group,Fish,Taguig People's Market,1.0138223290445665
+Q2,group,Fish,La Huerta Market,1.0326680750111625
+Q2,group,Fish,Guadalupe Public Market,1.0399954207523732
+Q2,group,Fish,New Marulas Public Market,1.0464663516604913
+Q2,group,Fish,Trabajo Market,1.050121831258279
+Q2,group,Fish,New Las Piñas City Public Market,1.0529942698581793
+Q2,group,Fish,San Andres Market,1.0552955732414677
+Q2,group,Fish,Murphy Public Market,1.0584467395492703
+Q2,group,Fish,Grace Marketplace,1.0609405678192216
+Q2,group,Fish,Agora Public Market,1.0609604359624567
+Q2,group,Fish,Pateros Market,1.0720045770102138
+Q2,group,Fish,Kamuning Public Market,1.0890145293963487
+Q2,group,Fish,Cartimar Market,1.0960148813745623
+Q2,group,Fish,Mandaluyong Public Market,1.0992362668113673
+Q1,group,Livestock & Poultry,Marikina Zone Market,1.5028449686766683
+Q1,group,Livestock & Poultry,Tandang Sora Market,1.3941373704240336
+Q1,group,Livestock & Poultry,New Parang Market,1.0994187089897836
+Q1,group,Livestock & Poultry,Visayas Avenue Wet & Dry Market,1.080790079982464
+Q1,group,Livestock & Poultry,Litex Wet and Dry Market,0.8852950326352707
+Q1,group,Livestock & Poultry,Concepcion Dos Wet and Dry Market,0.8634280306196396
+Q1,group,Livestock & Poultry,Navotas Agora Market,0.8366457937241605
+Q1,group,Livestock & Poultry,Pasig City Mega Market,0.8222724767407797
+Q1,group,Livestock & Poultry,Muñoz Market,0.8123436568298152
+Q1,group,Livestock & Poultry,Commonwealth Market,0.732994723410961
+Q1,group,Livestock & Poultry,Blumentritt Market,0.7261626755581041
+Q1,group,Livestock & Poultry,Balintawak (Cloverleaf) Market,0.7251918384788195
+Q1,group,Livestock & Poultry,New Marulas Public Market,0.6693526851587092
+Q1,group,Livestock & Poultry,Malabon Central Market,0.635135988622879
+Q1,group,Livestock & Poultry,Pasay City Market,0.6040564450769053
+Q1,group,Livestock & Poultry,Mandaluyong Public Market,0.5995453343954118
+Q1,group,Livestock & Poultry,Pritil Market,0.5427062389409859
+Q1,group,Livestock & Poultry,Mega Q-mart,0.5345146701114161
+Q1,group,Livestock & Poultry,Quinta Market,0.5335254748926452
+Q1,group,Livestock & Poultry,Mutya ng Pasig Mega Market,0.5235644136334053
+Q1,group,Livestock & Poultry,New Las Piñas City Public Market,0.5204019208371902
+Q1,group,Livestock & Poultry,Pamilihang Lungsod ng Muntinlupa,0.5146639139491189
+Q1,group,Livestock & Poultry,Maypajo Public Market,0.5103789784126308
+Q1,group,Livestock & Poultry,Marikina Public Market,0.48884641877469737
+Q1,group,Livestock & Poultry,Trabajo Market,0.4804295611335555
+Q1,group,Livestock & Poultry,Bicutan Market,0.46200846384939304
+Q1,group,Livestock & Poultry,Da Best Sangandaan Market,0.4595855756521473
+Q1,group,Livestock & Poultry,Murphy Public Market,0.4498882154431541
+Q1,group,Livestock & Poultry,La Huerta Market,0.4406110141453452
+Q1,group,Livestock & Poultry,Kamuning Public Market,0.43532757394327276
+Q1,group,Livestock & Poultry,Taguig People's Market,0.4133401146954599
+Q1,group,Livestock & Poultry,Aling Clara's Wet & Dry Market,0.3789788029894406
+Q1,group,Livestock & Poultry,Agora Public Market,0.3787060126720201
+Q1,group,Livestock & Poultry,San Andres Market,0.3674927992516477
+Q1,group,Livestock & Poultry,Obrero Market,0.36669942609877304
+Q1,group,Livestock & Poultry,Pateros Market,0.3581870724304613
+Q1,group,Livestock & Poultry,Cartimar Market,0.3108169632127764
+Q1,group,Livestock & Poultry,Paco Market,0.27029705692299216
+Q1,group,Livestock & Poultry,Guadalupe Public Market,0.26777569329227496
+Q1,group,Livestock & Poultry,Alabang Central Market,0.2595051463696002
+Q1,group,Livestock & Poultry,Dagonoy Market,0.2397994416480725
+Q1,group,Livestock & Poultry,Grace Marketplace,0.07872627638228873
+Q2,group,Livestock & Poultry,Balintawak (Cloverleaf) Market,0.9000120107016245
+Q2,group,Livestock & Poultry,Marikina Zone Market,0.9057994030654747
+Q2,group,Livestock & Poultry,Commonwealth Market,0.9214144772573577
+Q2,group,Livestock & Poultry,Wowee Market,0.929355558365703
+Q2,group,Livestock & Poultry,Alabang Central Market,0.946953026082844
+Q2,group,Livestock & Poultry,Bicutan Market,0.952625617978712
+Q2,group,Livestock & Poultry,Litex Wet and Dry Market,0.9550138252063569
+Q2,group,Livestock & Poultry,Pamilihang Lungsod ng Muntinlupa,0.9620113337223795
+Q2,group,Livestock & Poultry,Taguig People's Market,0.9622741200496976
+Q2,group,Livestock & Poultry,Malabon Central Market,0.9751267272979425
+Q2,group,Livestock & Poultry,Pasay City Market,0.9756344042271117
+Q2,group,Livestock & Poultry,Blumentritt Market,0.9761687586619517
+Q2,group,Livestock & Poultry,Pasig City Mega Market,0.9776222404142278
+Q2,group,Livestock & Poultry,Navotas Agora Market,0.9783640145228661
+Q2,group,Livestock & Poultry,Paco Market,0.9795623101557748
+Q2,group,Livestock & Poultry,Mutya ng Pasig Mega Market,0.9808749494679293
+Q2,group,Livestock & Poultry,New Las Piñas City Public Market,0.9838383181682381
+Q2,group,Livestock & Poultry,La Huerta Market,0.9858099892067862
+Q2,group,Livestock & Poultry,Pateros Market,0.9914603925127855
+Q2,group,Livestock & Poultry,Muñoz Market,0.9926788513669874
+Q2,group,Livestock & Poultry,Marikina Public Market,1.0061391558224098
+Q2,group,Livestock & Poultry,New Arayat Market,1.0067312234552646
+Q2,group,Livestock & Poultry,Mega Q-mart,1.008301671459968
+Q2,group,Livestock & Poultry,Maypajo Public Market,1.0085940031207672
+Q2,group,Livestock & Poultry,Murphy Public Market,1.0122991767955856
+Q2,group,Livestock & Poultry,Dagonoy Market,1.013174158713906
+Q2,group,Livestock & Poultry,New Parang Market,1.0172511240547646
+Q2,group,Livestock & Poultry,Grace Marketplace,1.0179413538888842
+Q2,group,Livestock & Poultry,Agora Public Market,1.0193399368084577
+Q2,group,Livestock & Poultry,Cartimar Market,1.0194435408752003
+Q2,group,Livestock & Poultry,Tandang Sora Market,1.0200652543036886
+Q2,group,Livestock & Poultry,Guadalupe Public Market,1.023681530321072
+Q2,group,Livestock & Poultry,Visayas Avenue Wet & Dry Market,1.0273549340928612
+Q2,group,Livestock & Poultry,Aling Clara's Wet & Dry Market,1.0273965586202796
+Q2,group,Livestock & Poultry,Pritil Market,1.0276332431941488
+Q2,group,Livestock & Poultry,Quinta Market,1.0283642356286482
+Q2,group,Livestock & Poultry,San Andres Market,1.034687472688258
+Q2,group,Livestock & Poultry,Farmer's Market,1.0389485099136593
+Q2,group,Livestock & Poultry,Trabajo Market,1.0403830561590623
+Q2,group,Livestock & Poultry,Mandaluyong Public Market,1.0407907942239394
+Q2,group,Livestock & Poultry,New Marulas Public Market,1.046459291858971
+Q2,group,Livestock & Poultry,Obrero Market,1.048422011669929
+Q2,group,Livestock & Poultry,Concepcion Dos Wet and Dry Market,1.0484305211942946
+Q2,group,Livestock & Poultry,Kamuning Public Market,1.049700127412883
+Q2,group,Livestock & Poultry,Da Best Sangandaan Market,1.069353083806558
+Q2,group,Livestock & Poultry,Frisco Market,1.0729204520120037
+Q2,group,Livestock & Poultry,Sta. Ana Market,1.0926415254853399
+Q1,group,Staples,Malabon Central Market,0.4532625871478467
+Q1,group,Staples,Commonwealth Market,0.45263388583852204
+Q1,group,Staples,Quinta Market,0.44995390557649145
+Q1,group,Staples,Blumentritt Market,0.4405800331748757
+Q1,group,Staples,New Marulas Public Market,0.4354297972367179
+Q1,group,Staples,Murphy Public Market,0.4319866584706281
+Q1,group,Staples,Pritil Market,0.43141114805776737
+Q1,group,Staples,Mandaluyong Public Market,0.40305101792154685
+Q1,group,Staples,Grace Marketplace,0.3902458213370146
+Q1,group,Staples,New Las Piñas City Public Market,0.3769699176606339
+Q1,group,Staples,Cartimar Market,0.37671537481502954
+Q1,group,Staples,Mutya ng Pasig Mega Market,0.3735223379389051
+Q1,group,Staples,Pasay City Market,0.37152998143152866
+Q1,group,Staples,Pasig City Mega Market,0.3703916535650724
+Q1,group,Staples,Navotas Agora Market,0.3698585053064225
+Q1,group,Staples,Pamilihang Lungsod ng Muntinlupa,0.3488081971171377
+Q1,group,Staples,Guadalupe Public Market,0.31975782769607125
+Q1,group,Staples,Muñoz Market,0.31215122758274405
+Q1,group,Staples,Marikina Public Market,0.2871110237633773
+Q1,group,Staples,Trabajo Market,0.28572120935375817
+Q1,group,Staples,Obrero Market,0.2793661361689262
+Q1,group,Staples,Mega Q-mart,0.27525180246413833
+Q1,group,Staples,Kamuning Public Market,0.2552242018747191
+Q1,group,Staples,Balintawak (Cloverleaf) Market,0.25430158594745383
+Q1,group,Staples,Taguig People's Market,0.24002287226492366
+Q1,group,Staples,Bicutan Market,0.22442498747410608
+Q1,group,Staples,San Andres Market,0.22438971737589786
+Q1,group,Staples,Maypajo Public Market,0.196810047523641
+Q1,group,Staples,La Huerta Market,0.19425255899855803
+Q1,group,Staples,Dagonoy Market,0.1921903789765939
+Q1,group,Staples,Agora Public Market,0.1901342567434212
+Q1,group,Staples,Pateros Market,0.18846402978088025
+Q1,group,Staples,Paco Market,0.15362228750018403
+Q1,group,Staples,Alabang Central Market,0.0336134453781513
+Q2,group,Staples,Balintawak (Cloverleaf) Market,0.9352521194435041
+Q2,group,Staples,Alabang Central Market,0.9586323540424811
+Q2,group,Staples,Commonwealth Market,0.9607158338907396
+Q2,group,Staples,Paco Market,0.9624147923564653
+Q2,group,Staples,Dagonoy Market,0.9702558417761686
+Q2,group,Staples,Navotas Agora Market,0.97034137979925
+Q2,group,Staples,Mutya ng Pasig Mega Market,0.9733322214072643
+Q2,group,Staples,Malabon Central Market,0.9783117745012223
+Q2,group,Staples,Pamilihang Lungsod ng Muntinlupa,0.9788160060111485
+Q2,group,Staples,Bicutan Market,0.9797105770521346
+Q2,group,Staples,Agora Public Market,0.982551927823689
+Q2,group,Staples,Maypajo Public Market,0.9847259499864783
+Q2,group,Staples,Pritil Market,0.9877998624212648
+Q2,group,Staples,New Marulas Public Market,0.9880454499133957
+Q2,group,Staples,Pasig City Mega Market,0.9911817608058606
+Q2,group,Staples,Quinta Market,1.0031010330187504
+Q2,group,Staples,Mega Q-mart,1.0120781942474795
+Q2,group,Staples,Obrero Market,1.012987558745251
+Q2,group,Staples,Pasay City Market,1.0136946794494521
+Q2,group,Staples,Kamuning Public Market,1.016202998202455
+Q2,group,Staples,Muñoz Market,1.0181372969716322
+Q2,group,Staples,New Las Piñas City Public Market,1.0210042521209688
+Q2,group,Staples,Blumentritt Market,1.0222191234302869
+Q2,group,Staples,San Andres Market,1.0237573261431023
+Q2,group,Staples,La Huerta Market,1.0261547186097544
+Q2,group,Staples,Marikina Public Market,1.0345576701415355
+Q2,group,Staples,Mandaluyong Public Market,1.0394583042021464
+Q2,group,Staples,Guadalupe Public Market,1.0403716640014828
+Q2,group,Staples,Trabajo Market,1.049026633444511
+Q2,group,Staples,Cartimar Market,1.050625398501671
+Q2,group,Staples,Murphy Public Market,1.0591890473070549
+Q2,group,Staples,Taguig People's Market,1.0602343126415659
+Q2,group,Staples,Pateros Market,1.085275038366861
+Q2,group,Staples,Grace Marketplace,1.0957539054540049
+Q1,group,Vegetables,Balintawak (Cloverleaf) Market,5.015613505959476
+Q1,group,Vegetables,Alabang Central Market,4.893857181083736
+Q1,group,Vegetables,Bicutan Market,4.635052058694168
+Q1,group,Vegetables,Pasig City Mega Market,4.6233613725655625
+Q1,group,Vegetables,Pasay City Market,4.4946239783228945
+Q1,group,Vegetables,New Marulas Public Market,4.4710746969936634
+Q1,group,Vegetables,Mutya ng Pasig Mega Market,4.27934165947215
+Q1,group,Vegetables,Navotas Agora Market,4.226426652607262
+Q1,group,Vegetables,Murphy Public Market,4.16881362738967
+Q1,group,Vegetables,Commonwealth Market,4.088344792494293
+Q1,group,Vegetables,Pamilihang Lungsod ng Muntinlupa,4.005278034112323
+Q1,group,Vegetables,Marikina Public Market,3.9944249896623742
+Q1,group,Vegetables,Pritil Market,3.8464828649377316
+Q1,group,Vegetables,Muñoz Market,3.7323263061963003
+Q1,group,Vegetables,Grace Marketplace,3.6879736135789143
+Q1,group,Vegetables,Mega Q-mart,3.6210270995423035
+Q1,group,Vegetables,Guadalupe Public Market,3.4837692663946553
+Q1,group,Vegetables,Malabon Central Market,3.4558302777857355
+Q1,group,Vegetables,Taguig People's Market,3.378747357485926
+Q1,group,Vegetables,Quinta Market,3.260561253872077
+Q1,group,Vegetables,San Andres Market,3.125263482277811
+Q1,group,Vegetables,New Las Piñas City Public Market,3.122848609783524
+Q1,group,Vegetables,La Huerta Market,3.0977435699199884
+Q1,group,Vegetables,Cartimar Market,3.0966579843558146
+Q1,group,Vegetables,Paco Market,2.9059728009667634
+Q1,group,Vegetables,Kamuning Public Market,2.8397629590195526
+Q1,group,Vegetables,Blumentritt Market,2.8033997340511365
+Q1,group,Vegetables,Pateros Market,2.7423873261792355
+Q1,group,Vegetables,Mandaluyong Public Market,2.6488850692180055
+Q1,group,Vegetables,Dagonoy Market,2.638706976815907
+Q1,group,Vegetables,Maypajo Public Market,2.451587549462717
+Q1,group,Vegetables,Agora Public Market,2.408855454698677
+Q1,group,Vegetables,Trabajo Market,2.1350816340518497
+Q1,group,Vegetables,Obrero Market,1.7213239874737603
+Q2,group,Vegetables,Balintawak (Cloverleaf) Market,0.7386552967167925
+Q2,group,Vegetables,Bicutan Market,0.8599192164209496
+Q2,group,Vegetables,Pamilihang Lungsod ng Muntinlupa,0.8872222784315373
+Q2,group,Vegetables,Pasay City Market,0.8894293013642336
+Q2,group,Vegetables,Commonwealth Market,0.9030521078193423
+Q2,group,Vegetables,Cartimar Market,0.9305491348572652
+Q2,group,Vegetables,Malabon Central Market,0.9334198050648446
+Q2,group,Vegetables,Alabang Central Market,0.940725741602219
+Q2,group,Vegetables,Muñoz Market,0.9441395931142877
+Q2,group,Vegetables,Mega Q-mart,0.9605447493242775
+Q2,group,Vegetables,La Huerta Market,0.9659111376667977
+Q2,group,Vegetables,Grace Marketplace,0.9823160668922307
+Q2,group,Vegetables,Paco Market,0.9879813207299253
+Q2,group,Vegetables,Pasig City Mega Market,0.9888319926147672
+Q2,group,Vegetables,Murphy Public Market,0.9913068190858848
+Q2,group,Vegetables,Maypajo Public Market,0.9986774904152306
+Q2,group,Vegetables,Agora Public Market,1.0119221115145676
+Q2,group,Vegetables,Blumentritt Market,1.0129412258457264
+Q2,group,Vegetables,Dagonoy Market,1.0134432207539488
+Q2,group,Vegetables,Kamuning Public Market,1.0164173369105107
+Q2,group,Vegetables,Quinta Market,1.0171976798005764
+Q2,group,Vegetables,Marikina Public Market,1.0232386365570607
+Q2,group,Vegetables,Trabajo Market,1.0267876712574489
+Q2,group,Vegetables,Guadalupe Public Market,1.0325017825448
+Q2,group,Vegetables,New Las Piñas City Public Market,1.0376609625784243
+Q2,group,Vegetables,Pritil Market,1.0383183386458648
+Q2,group,Vegetables,Mandaluyong Public Market,1.0436355512723183
+Q2,group,Vegetables,Obrero Market,1.0677878430065475
+Q2,group,Vegetables,San Andres Market,1.0697093921133467
+Q2,group,Vegetables,Taguig People's Market,1.079880246564419
+Q2,group,Vegetables,Navotas Agora Market,1.0884308512734722
+Q2,group,Vegetables,New Marulas Public Market,1.1391597784207768
+Q2,group,Vegetables,Mutya ng Pasig Mega Market,1.1557799816137007
+Q2,group,Vegetables,Pateros Market,1.166156977333355
