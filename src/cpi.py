@@ -23,7 +23,7 @@ SPECIAL_AGGREGATES = {"02.900"}
 
 def _find_month_row(raw: pd.DataFrame) -> int:
     for i in range(min(len(raw), 15)):
-        if raw.iloc[i].isin(MONTHS).sum() >= 12:
+        if len(set(raw.iloc[i].dropna()) & MONTHS) == 12:  # 12 distinct months, not 12 cells
             return i
     raise SchemaError("Could not find the month header row (Jan..Dec) in CPI file")
 

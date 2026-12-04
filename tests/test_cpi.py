@@ -288,3 +288,14 @@ def test_real_file_structure():
     assert df["cpi"].notna().all()               # empty series were dropped
     rice = df[(df.cpi_code == "01.1.1.12") & (df.month == "2021-09-01")]["cpi"].iloc[0]
     assert rice == pytest.approx(97.87, abs=0.01)
+
+
+def test_find_month_row_rejects_repeated_month():
+    raw = pd.DataFrame([["Jan"] * 12 + [None] * 4])
+    with pytest.raises(SchemaError, match="month header"):
+        _find_month_row(raw)
+
+
+def test_find_month_row_accepts_twelve_distinct_months():
+    raw = pd.DataFrame([[None, None] + MONTHS * 2])
+    assert _find_month_row(raw) == 0
