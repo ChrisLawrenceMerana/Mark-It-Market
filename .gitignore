@@ -3,11 +3,14 @@ __pycache__/
 .pytest_cache/
 .venv/
 logs/
+notebook_outputs/
+
 # raw inputs are not redistributed; see README "Data access"
 data/raw/
-# generated outputs
-data/*.csv
-data/*.png
-!data/mapping/*.csv
-figures/
-notebook_outputs/
+
+# large generated tables (rebuilt by run_pipeline.py)
+data/clean_markets.csv
+data/clean_markets_v2.csv
+data/merged_monthly.csv
+data/*
+data/raw
